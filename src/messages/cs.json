@@ -1,0 +1,96 @@
+{
+  "nav": {
+    "organizace": "Organizace",
+    "krouzkyDeti": "Kroužky pro děti",
+    "kurzyDospeli": "Kurzy pro dospělé",
+    "individaulniVyuka": "Individuální výuka",
+    "jednodenni": "Jednodenní akce",
+    "tabory": "Příměstské tábory",
+    "kontakt": "Kontakt",
+    "prihlasit": "Přihlásit se"
+  },
+  "hero": {
+    "headline": "Nauč se bruslit jako profík",
+    "subheadline": "Kurzy inline a ledního bruslení, tábory, kroužky a další sporty pro děti i dospělé v Praze od roku 2012.",
+    "cta": "Prozkoumat kurzy",
+    "ctaSecondary": "Více o nás"
+  },
+  "about": {
+    "badge": "Od roku 2012",
+    "heading": "Co je Inlineškola a co nabízíme?",
+    "headingHighlight": "Inlineškola",
+    "body": "Sportovní projekt Inlineškola.cz vznikl v roce 2012. Během této doby jsme uspořádali stovky kurzů, příměstských táborů a dalších sportovních akcí. Kromě bruslení se zaměřujeme na další sporty — cyklistika, kanoistika, paddleboardy, lyžování, longboardy nebo freestyle koloběžky.",
+    "body2": "Naši instruktoři mají dlouholetou sportovní a pedagogickou praxi — jejich práce je baví. Díky našim zkušenostem jsou kurzy profesionální, kvalitní a všechny to baví. Snažíme se vtisknout klientům radost z pohybu a předat co nejvíce dovedností.",
+    "stat1": "500+",
+    "stat1Label": "Uspořádaných kurzů",
+    "stat2": "12+",
+    "stat2Label": "Let zkušeností",
+    "stat3": "1000+",
+    "stat3Label": "Spokojených klientů"
+  },
+  "activities": {
+    "heading": "Objevte naše aktivity",
+    "tabory": {
+      "title": "Příměstské tábory",
+      "desc": "Dostupné lokality, termíny během celého léta, skvělá atmosféra a děti se opravdu něco naučí.",
+      "cta": "Zjistit více"
+    },
+    "deti": {
+      "title": "Kroužky pro děti",
+      "desc": "Pravidelné jednodenní campy a kroužky. Učíme zábavnou a hravou formou, různá cvičení prokládáme hrami.",
+      "cta": "Zjistit více"
+    },
+    "dospeli": {
+      "title": "Kurzy pro dospělé",
+      "desc": "Zajímavé kurzy pro dospělé, kde se zlepší ve všech dovednostech. Především se naučí perfektně zabrzdit.",
+      "cta": "Zjistit více"
+    },
+    "dalsi": {
+      "title": "Další pořádáme",
+      "desc": "Vše zařídíme :-) Pro skupinky přátel, firmy, školy a školky — sportovní vybavení a zkušení instruktoři.",
+      "cta": "Zjistit více"
+    }
+  },
+  "why": {
+    "heading": "Proč Inlineškola?",
+    "f1Title": "Zkušení instruktoři",
+    "f1Desc": "Instruktoři s dlouholetou sportovní a pedagogickou praxí. Bezpečně a profesionálně.",
+    "f2Title": "Zábavná forma výuky",
+    "f2Desc": "Cvičení prokládáme hrami a zajímavými aktivitami. Naučíme vás a ještě se pobavíte.",
+    "f3Title": "Pro všechny věkové kategorie",
+    "f3Desc": "Kurzy a kroužky pro děti od 3 let i dospělé. Každý si u nás přijde na své.",
+    "f4Title": "Bezpečně a profesionálně",
+    "f4Desc": "Výuka probíhá v bezpečném prostředí s kvalitním vybavením. Vaše bezpečnost je naší prioritou."
+  },
+  "cta": {
+    "heading": "Přihlaste se na kurz",
+    "sub": "Nezůstávejte stát — přidejte se k tisícům spokojených klientů od roku 2012.",
+    "button": "Kontaktujte nás",
+    "phone": "Zavolejte nám"
+  },
+  "footer": {
+    "tagline": "Nauč se bruslit jako profík",
+    "rights": "© 2026 Inlineškola.cz. Všechna práva vyhrazena.",
+    "madeBy": "Made by PEXXA"
+  },
+  "contact": {
+    "heading": "Kontaktujte nás",
+    "sub": "Ozvěte se nám e-mailem nebo telefonicky. Jsme tu pro Vás.",
+    "namePlaceholder": "Vaše jméno",
+    "emailPlaceholder": "E-mailová adresa",
+    "phonePlaceholder": "Telefon (+420...)",
+    "typePlaceholder": "Typ kurzu / dotazu",
+    "messagePlaceholder": "Vaše zpráva...",
+    "submit": "Odeslat zprávu",
+    "success": "Zpráva odeslána! Ozveme se vám co nejdříve.",
+    "typeOptions": {
+      "krouzkyDeti": "Kroužky pro děti",
+      "kurzyDospeli": "Kurzy pro dospělé",
+      "individaulniVyuka": "Individuální výuka",
+      "jednodenni": "Jednodenní akce",
+      "tabory": "Příměstské tábory",
+      "firmy": "Firemní akce",
+      "jine": "Jiný dotaz"
+    }
+  }
+}

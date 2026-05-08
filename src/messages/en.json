@@ -1,0 +1,96 @@
+{
+  "nav": {
+    "organizace": "About Us",
+    "krouzkyDeti": "Kids Clubs",
+    "kurzyDospeli": "Adult Courses",
+    "individaulniVyuka": "Private Lessons",
+    "jednodenni": "Day Events",
+    "tabory": "Summer Camps",
+    "kontakt": "Contact",
+    "prihlasit": "Sign Up"
+  },
+  "hero": {
+    "headline": "Learn to skate like a pro",
+    "subheadline": "Inline & ice skating courses, camps, clubs and more sports for kids and adults in Prague since 2012.",
+    "cta": "Explore courses",
+    "ctaSecondary": "About us"
+  },
+  "about": {
+    "badge": "Since 2012",
+    "heading": "What is Inlineškola and what do we offer?",
+    "headingHighlight": "Inlineškola",
+    "body": "The Inlineškola.cz sports project was founded in 2012. Since then we have organised hundreds of courses, summer camps and other sports events. In addition to skating, we focus on cycling, canoeing, paddleboarding, skiing, longboarding and freestyle scooters.",
+    "body2": "Our instructors have years of sports and teaching experience — and they love their work. Our courses are professional, high-quality and fun for everyone. We aim to share the joy of movement and pass on as many skills as possible.",
+    "stat1": "500+",
+    "stat1Label": "Courses organised",
+    "stat2": "12+",
+    "stat2Label": "Years of experience",
+    "stat3": "1000+",
+    "stat3Label": "Happy clients"
+  },
+  "activities": {
+    "heading": "Discover our activities",
+    "tabory": {
+      "title": "Summer Camps",
+      "desc": "Convenient locations, dates throughout summer, great atmosphere — your kids will actually learn something new.",
+      "cta": "Find out more"
+    },
+    "deti": {
+      "title": "Kids Clubs",
+      "desc": "Regular one-day camps and clubs. We teach in a fun and playful way, mixing exercises with exciting games.",
+      "cta": "Find out more"
+    },
+    "dospeli": {
+      "title": "Adult Courses",
+      "desc": "Interesting courses where adults can improve all their skills — and finally learn to brake properly!",
+      "cta": "Find out more"
+    },
+    "dalsi": {
+      "title": "We also organise",
+      "desc": "We can arrange anything :-) For groups of friends, companies, schools and kindergartens — equipment and expert instructors included.",
+      "cta": "Find out more"
+    }
+  },
+  "why": {
+    "heading": "Why Inlineškola?",
+    "f1Title": "Experienced instructors",
+    "f1Desc": "Instructors with years of sports and teaching experience. Safe and professional at all times.",
+    "f2Title": "Fun learning approach",
+    "f2Desc": "We mix exercises with games and exciting activities. You'll learn and have fun at the same time.",
+    "f3Title": "All age groups",
+    "f3Desc": "Courses and clubs for children from age 3 and adults. Everyone finds something here.",
+    "f4Title": "Safe and professional",
+    "f4Desc": "Teaching takes place in a safe environment with quality equipment. Your safety is our priority."
+  },
+  "cta": {
+    "heading": "Sign up for a course",
+    "sub": "Don't wait — join thousands of happy clients since 2012.",
+    "button": "Contact us",
+    "phone": "Call us"
+  },
+  "footer": {
+    "tagline": "Learn to skate like a pro",
+    "rights": "© 2026 Inlineškola.cz. All rights reserved.",
+    "madeBy": "Made by PEXXA"
+  },
+  "contact": {
+    "heading": "Contact us",
+    "sub": "Get in touch by email or phone. We're here for you.",
+    "namePlaceholder": "Your name",
+    "emailPlaceholder": "Email address",
+    "phonePlaceholder": "Phone (+420...)",
+    "typePlaceholder": "Course type / enquiry",
+    "messagePlaceholder": "Your message...",
+    "submit": "Send message",
+    "success": "Message sent! We'll get back to you as soon as possible.",
+    "typeOptions": {
+      "krouzkyDeti": "Kids clubs",
+      "kurzyDospeli": "Adult courses",
+      "individaulniVyuka": "Private lessons",
+      "jednodenni": "Day events",
+      "tabory": "Summer camps",
+      "firmy": "Corporate events",
+      "jine": "Other enquiry"
+    }
+  }
+}
