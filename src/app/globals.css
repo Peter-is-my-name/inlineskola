@@ -1,26 +1,184 @@
 @import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Inlineškola.cz — design tokens distilled from Figma file
+  https://www.figma.com/design/wTyiSPNIUunNiynrlJgTJr (node 1-6454)
+  Single source of truth: src/app/globals.css.
+*/
+@theme inline {
+  /* Surfaces */
+  --color-background: hsl(60 35% 96%);              /* #F8F8F0 cream page */
+  --color-background-soft: hsl(54 80% 97%);         /* #FFFCEF lifted card */
+  --color-foreground: hsl(0 0% 14%);                /* #252525 primary ink */
+  --color-card: hsl(60 35% 96%);
+  --color-card-foreground: hsl(0 0% 14%);
+  --color-popover: hsl(60 35% 96%);
+  --color-popover-foreground: hsl(0 0% 14%);
+
+  /* Brand */
+  --color-brand-orange: hsl(23 84% 58%);            /* #EE8139 logo + hero headline */
+  --color-brand-orange-ink: hsl(22 76% 45%);        /* #C7621F hover/pressed */
+  --color-brand-yellow: hsl(46 92% 69%);            /* #F9D965 cards + CTAs */
+  --color-brand-yellow-ink: hsl(43 79% 31%);        /* #8C7111 ink on yellow */
+  --color-brand-yellow-chip: hsl(63 96% 49%);       /* #EAF604 logo chip only */
+
+  /* Form panel + section accents */
+  --color-form-panel: hsl(220 71% 92%);             /* #DDE6FB lavender-blue */
+  --color-cat-orange: hsl(28 89% 62%);              /* #F49A4A */
+  --color-cat-pink: hsl(351 76% 60%);               /* #E64C66 */
+  --color-cat-mint: hsl(149 53% 64%);               /* #73D3A6 */
+  --color-cat-blue: hsl(229 67% 69%);               /* #7C8FE5 */
+  --color-cat-lilac: hsl(263 60% 76%);              /* #B79CE5 */
+
+  /* shadcn aliases */
+  --color-primary: hsl(46 92% 69%);
+  --color-primary-foreground: hsl(43 79% 25%);
+  --color-secondary: hsl(220 71% 92%);
+  --color-secondary-foreground: hsl(0 0% 14%);
+  --color-muted: hsl(54 30% 92%);
+  --color-muted-foreground: hsl(0 0% 41%);          /* #6B6B6B */
+  --color-accent: hsl(23 84% 58%);
+  --color-accent-foreground: hsl(0 0% 100%);
+  --color-destructive: hsl(351 76% 60%);
+  --color-border: hsl(50 40% 87%);                  /* #E8E2C8 warm hairline */
+  --color-input: hsl(50 40% 87%);
+  --color-ring: hsl(23 84% 58%);
+
+  /* Footer dark */
+  --color-footer-bg: hsl(0 0% 0%);                  /* #000000 */
+  --color-footer-fg: hsl(0 0% 100%);
+  --color-footer-muted: hsl(80 3% 58%);             /* #949690 */
+
+  /* Typography */
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+
+  /* Radii */
+  --radius-tile: 0.75rem;     /* 12px sport tiles, badges */
+  --radius-card: 1.5rem;      /* 24px cards, form panel */
+  --radius-banner: 2rem;      /* 32px CTA banner, footer slab */
+  --radius-pill: 9999px;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 1.5rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--color-border);
+    outline-color: color-mix(in oklch, var(--color-ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background-color: hsl(46 92% 69% / 0.7);
+    color: hsl(43 79% 22%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+  Section pill — tiny orange/coloured chip with doodle + label that
+  precedes every Figma section heading (Tábory, Fotogalerie, Kontakt, …).
+*/
+.section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem 0.45rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--color-brand-orange);
+  color: white;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/*
+  Hand-drawn yellow underline for highlighted heading words
+  (e.g. "Co je Inlineškola a co nabízíme?").
+*/
+.hl {
+  position: relative;
+  white-space: nowrap;
+}
+.hl::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.16em 0;
+  height: 0.45em;
+  background: var(--color-brand-yellow);
+  border-radius: 9999px;
+  transform: rotate(-1.2deg) scaleY(0.55);
+  transform-origin: center;
+  z-index: -1;
+  filter: blur(0.2px);
+}
+
+/* Wavy continuous yellow line connecting sections */
+.wavy-line {
+  stroke: var(--color-brand-yellow);
+  stroke-width: 7;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* Float / wiggle keyframes for stick-figure decorations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+.animate-float { animation: float 4s ease-in-out infinite; }
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+.animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.animate-wiggle { animation: wiggle 3.5s ease-in-out infinite; }
+
+/* Pulse ring for play button on hero/about video tiles */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(249, 217, 101, 0.7); }
+  70% { box-shadow: 0 0 0 28px rgba(249, 217, 101, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(249, 217, 101, 0); }
+}
+.pulse-ring { animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+/* Custom cream scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: hsl(54 30% 92%); }
+::-webkit-scrollbar-thumb { background: var(--color-brand-yellow); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(43 79% 45%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-slow,
+  .animate-wiggle,
+  .pulse-ring {
+    animation: none !important;
+  }
+  html { scroll-behavior: auto; }
 }
