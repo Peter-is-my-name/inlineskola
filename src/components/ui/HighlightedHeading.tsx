@@ -8,6 +8,7 @@ interface HighlightedHeadingProps {
   size?: "hero" | "section" | "h2" | "h3";
   align?: "left" | "center";
   className?: string;
+  id?: string;
 }
 
 const SIZE = {
@@ -27,9 +28,11 @@ export function HighlightedHeading({
   size = "section",
   align = "center",
   className,
+  id,
 }: HighlightedHeadingProps) {
   return (
     <Tag
+      id={id}
       className={cn(
         "font-display text-foreground",
         SIZE[size],
