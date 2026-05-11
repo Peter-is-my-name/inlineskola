@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
 import { Logo } from "@/components/illustrations/Logo";
+import { SPORT_NAV_ROWS } from "@/data/sport-nav";
 
 const SITEMAP = [
   { href: "/organizace", label: "Organizace" },
@@ -12,15 +13,10 @@ const SITEMAP = [
   { href: "/eshop", label: "Eshop" },
 ];
 
-const SPORTY = [
-  { href: "/sporty/brusleni", label: "Bruslení" },
-  { href: "/sporty/freestyle-kolobezky", label: "Freestyle koloběžky" },
-  { href: "/sporty/ledni-brusleni", label: "Lední bruslení" },
-  { href: "/sporty/paddleboardy", label: "Paddleboardy" },
-  { href: "/sporty/kanoistika", label: "Kanoistika" },
-  { href: "/sporty/lyzovani", label: "Lyžování" },
-  { href: "/sporty/cyklistika", label: "Cyklistika" },
-];
+const SPORTY = SPORT_NAV_ROWS.map((s) => ({
+  href: `/sporty/${s.slug}`,
+  label: s.label,
+}));
 
 export default function Footer() {
   return (
@@ -86,7 +82,7 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col-reverse gap-6 lg:flex-row lg:items-center lg:justify-between">
           <p className="text-footer-muted text-sm">
-            Sledujte nás na Instagramu a Facebooku!
+            Sledujte nás na instragramu a našem facebooku!
           </p>
           <div className="flex items-center gap-3">
             <a

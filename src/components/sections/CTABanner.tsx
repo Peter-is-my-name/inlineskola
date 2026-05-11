@@ -26,9 +26,7 @@ export default function CTABanner() {
           id="cta-banner-heading"
           className="font-display font-semibold text-brand-yellow-ink text-[clamp(28px,3.4vw,44px)] tracking-tight leading-[1.18] max-w-3xl mx-auto"
         >
-          Jak je to s všeobecnými podmínkami?
-          <br />
-          Na odkazu níže vám vše vysvětlíme.
+          Jak je to s všeobecnými podmínkami? Na odkazu níže vám vše vysvětlíme.
         </h2>
         <Link
           href="/vseobecne-podminky"

@@ -13,6 +13,7 @@ import {
   ScooterDoodle,
   StickGuyDoodle,
 } from "@/components/illustrations/sports";
+import { WavyLine } from "@/components/illustrations/WavyLine";
 
 interface Card {
   title: string;
@@ -85,19 +86,22 @@ export default function ActivitiesBento() {
       aria-labelledby="aktivity-heading"
       className="relative py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[88px] -translate-y-[42%] opacity-[0.9]"
+        aria-hidden
+      >
+        <WavyLine className="h-full w-full scale-x-[-1]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <header className="text-center max-w-3xl mx-auto">
           <SectionPill icon={<StickGuyDoodle className="h-5 w-5" />}>O nás</SectionPill>
-          <HighlightedHeading as="h2" size="section" className="mt-5">
-            Co je <HL>Inlineškola</HL> a co nabízíme?
-            <br />
-            Objevte naše aktivity.
+          <HighlightedHeading as="h2" size="section" id="aktivity-heading" className="mt-5">
+            Co je <HL>Inlineškola</HL> a co nabízíme? Objevte naše aktivity.
           </HighlightedHeading>
           <p className="mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Sportovní projekt Inlineškola.cz vznikl v roce 2012. Během této doby
-            jsme uspořádali stovky kurzů, příměstských táborů a dalších sportovních
-            akcí. Kromě bruslení se zaměřujeme i na cyklistiku, kanoistiku,
-            paddleboardy, lyžování, longboardy a freestyle koloběžky.
+            Pro děti pořádáme pravidelné jednodenní campy a kroužky. Učíme zábavnou
+            a hravou formou, různá cvičení prokládají zajímavými hrami.
           </p>
         </header>
 
@@ -109,7 +113,6 @@ export default function ActivitiesBento() {
             hidden: {},
             show: { transition: { staggerChildren: reduce ? 0 : 0.06 } },
           }}
-          id="aktivity-heading"
           className={cn(
             "mt-14 grid gap-4 sm:gap-5",
             "grid-cols-1 md:grid-cols-6 md:auto-rows-[160px]",

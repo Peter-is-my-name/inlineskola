@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="pt-[88px] lg:pt-[88px]">
+      <main className="pt-[72px] lg:pt-[80px]">
         <SportNav />
         <Hero />
         <ActivitiesBento />

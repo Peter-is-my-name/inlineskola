@@ -15,10 +15,7 @@ export function WavyLine(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <path
-        d="M -10 90
-           C 200 10, 380 170, 600 110
-           S 980 10, 1200 90
-           S 1500 170, 1710 80"
+        d="M -10 90 C 200 10, 380 170, 600 110 S 980 10, 1200 90 S 1500 170, 1710 80"
         stroke="var(--color-brand-yellow)"
         strokeWidth="7"
         strokeLinecap="round"

@@ -7,6 +7,7 @@ import { Camera } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { StickGuyDoodle } from "@/components/illustrations/sports";
+import { WavyLine } from "@/components/illustrations/WavyLine";
 
 const PHOTOS = [
   {
@@ -46,7 +47,12 @@ const PHOTOS = [
   },
 ];
 
-export default function GalleryStrip() {
+interface GalleryStripProps {
+  /** When true, omits the “Další fotografie” button (e.g. on `/galerie`). */
+  hideMoreLink?: boolean;
+}
+
+export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps) {
   const reduce = useReducedMotion();
 
   return (
@@ -55,15 +61,23 @@ export default function GalleryStrip() {
       aria-labelledby="galerie-heading"
       className="relative py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[72px] -translate-y-[36%] opacity-[0.88]"
+        aria-hidden
+      >
+        <WavyLine className="h-full w-full" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <header className="text-center max-w-3xl mx-auto">
           <SectionPill icon={<Camera className="h-4 w-4" />}>Fotogalerie</SectionPill>
           <HighlightedHeading as="h2" size="section" id="galerie-heading" className="mt-5">
             Je to hlavně o zážitcích!
           </HighlightedHeading>
-          <p className="mt-6 text-base sm:text-lg text-muted-foreground">
-            Pár momentek z našich kurzů, táborů a víkendových akcí. Více
-            fotografií najdete na našem Facebooku a Instagramu.
+          <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Pro děti pořádáme pravidelné jednodenní campy a kroužky. Učíme zábavnou
+            a hravou formou, různá cvičení prokládají zajímavými hrami. Pro děti
+            pořádáme pravidelné jednodenní campy a kroužky.
           </p>
         </header>
 
@@ -107,14 +121,16 @@ export default function GalleryStrip() {
           ))}
         </motion.ul>
 
-        <div className="mt-12 flex justify-center">
-          <Link
-            href="/galerie"
-            className="inline-flex items-center justify-center gap-2 rounded-pill bg-brand-yellow text-brand-yellow-ink font-semibold px-7 py-3.5 text-base shadow-[0_14px_30px_-16px_rgba(140,113,17,0.7)] hover:scale-[1.04] hover:brightness-105 transition-all duration-200"
-          >
-            <Camera className="size-4" /> Další fotografie
-          </Link>
-        </div>
+        {!hideMoreLink && (
+          <div className="mt-12 flex justify-center">
+            <Link
+              href="/galerie"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-brand-yellow text-brand-yellow-ink font-semibold px-7 py-3.5 text-base shadow-[0_14px_30px_-16px_rgba(140,113,17,0.7)] hover:scale-[1.04] hover:brightness-105 transition-all duration-200"
+            >
+              <Camera className="size-4" /> Další fotografie
+            </Link>
+          </div>
+        )}
 
         <StickGuyDoodle aria-hidden className="mx-auto mt-10 h-24 w-24 opacity-80 animate-float-slow" />
       </div>

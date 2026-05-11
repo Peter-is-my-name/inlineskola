@@ -33,6 +33,20 @@
   --color-cat-blue: hsl(229 67% 69%);               /* #7C8FE5 */
   --color-cat-lilac: hsl(263 60% 76%);              /* #B79CE5 */
 
+  /* Sport tile active fill (Figma "Lední bruslení" tile) */
+  --color-sport-active: #9ac6df;                     /* light sky-blue */
+
+  /* Header CTA "Kontaktujte nás" pill (Figma node 1:8129) */
+  --color-cta-green: #4eb857;
+  --color-cta-green-ink: #2b2b2b;
+
+  /* Beige active-link pill behind nav items (Figma node 1:8697) */
+  --color-nav-active-pill: #f8f8f0;
+  /* Grey pill on nav hover (reference: Jednodenní akce hover) */
+  --color-nav-hover-pill: #e4e4df;
+  /* Open dropdown panel — solid white */
+  --color-nav-dropdown-bg: #ffffff;
+
   /* shadcn aliases */
   --color-primary: hsl(46 92% 69%);
   --color-primary-foreground: hsl(43 79% 25%);

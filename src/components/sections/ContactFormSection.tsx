@@ -59,8 +59,8 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
               Máte dotazy? Kontaktujte nás!
             </h3>
             <p className="mt-4 max-w-md text-base text-muted-foreground leading-relaxed">
-              Chcete se dozvědět více o našich službách? Napište nám a my vám
-              rádi poradíme, jak vám můžeme pomoci.
+              Chcete se dozvědět více o našich službách? Kontaktujte nás a zjistěte,
+              jak vám naše služby mohou pomoci.
             </p>
 
             <ul className="mt-6 space-y-1 text-sm text-foreground/80">
