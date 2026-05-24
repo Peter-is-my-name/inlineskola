@@ -2,49 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Camera } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
-import { StickGuyDoodle } from "@/components/illustrations/sports";
-import { WavyLine } from "@/components/illustrations/WavyLine";
 
-const PHOTOS = [
-  {
-    src: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=80",
-    alt: "Děti s helmami na inline bruslích trénují slalom mezi kužely",
-    rotate: -4,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
-    alt: "Skupina dětí na inline bruslích na slunečné dráze",
-    rotate: 3,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=80",
-    alt: "Dítě s helmou se učí inline bruslit",
-    rotate: -2,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=900&q=80",
-    alt: "Lidé na paddleboardech na klidné řece",
-    rotate: 4,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1502472584811-0a2f2feb8968?auto=format&fit=crop&w=900&q=80",
-    alt: "Cyklisté na lesní cestě",
-    rotate: -3,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1551763319-b2acdcf80c93?auto=format&fit=crop&w=900&q=80",
-    alt: "Dítě na koloběžce na hřišti",
-    rotate: 2,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1551582045-6ec9c11d8697?auto=format&fit=crop&w=900&q=80",
-    alt: "Lyžaři na zimním svahu",
-    rotate: -5,
-  },
+/*
+  Gallery cards mirror the Figma row: photos and "empty yellow" tiles
+  alternating with playful rotations. The yellow placeholder cards keep
+  the rhythm even when fewer photos are available.
+*/
+type GalleryCard =
+  | { kind: "photo"; src: string; alt: string; rotate: number }
+  | { kind: "yellow"; rotate: number };
+
+const PHOTOS: GalleryCard[] = [
+  { kind: "yellow", rotate: 5 },
+  { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: -2 },
+  { kind: "yellow", rotate: -6 },
+  { kind: "photo", src: "/photos/kid-D107.jpg", alt: "Dítě s helmou na inline kurzu", rotate: -3 },
+  { kind: "yellow", rotate: 4 },
+  { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: 3 },
+  { kind: "yellow", rotate: -4 },
+  { kind: "photo", src: "/photos/kid-D107.jpg", alt: "Dítě s helmou na inline kurzu", rotate: 2 },
 ];
 
 interface GalleryStripProps {
@@ -54,23 +35,23 @@ interface GalleryStripProps {
 
 export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps) {
   const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const x = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -580]);
 
   return (
     <section
+      ref={sectionRef}
       id="galerie"
       aria-labelledby="galerie-heading"
-      className="relative py-24 sm:py-32"
+      className="relative pt-24 sm:pt-32 pb-0"
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[72px] -translate-y-[36%] opacity-[0.88]"
-        aria-hidden
-      >
-        <WavyLine className="h-full w-full" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <header className="text-center max-w-3xl mx-auto">
-          <SectionPill icon={<Camera className="h-4 w-4" />}>Fotogalerie</SectionPill>
+          <SectionPill tone="neutral" icon={<Camera className="h-3.5 w-3.5" />} className="bg-foreground text-background border-foreground">Fotogalerie</SectionPill>
           <HighlightedHeading as="h2" size="section" id="galerie-heading" className="mt-5">
             Je to hlavně o zážitcích!
           </HighlightedHeading>
@@ -83,40 +64,36 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
 
         <motion.ul
           role="list"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.15 }}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: reduce ? 0 : 0.06 } },
-          }}
-          className="mt-14 flex flex-wrap items-center justify-center gap-6 sm:gap-7"
+          style={{ x }}
+          className="mt-14 flex flex-nowrap items-center justify-center gap-6 sm:gap-8 pb-6"
         >
           {PHOTOS.map((p, i) => (
             <motion.li
-              key={p.src}
+              key={i}
               variants={{
                 hidden: { opacity: 0, y: 24 },
                 show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
               }}
               style={{ rotate: `${reduce ? 0 : p.rotate}deg` }}
-              className="relative size-[200px] sm:size-[230px] md:size-[260px]"
+              className="relative size-[200px] sm:size-[240px] md:size-[260px] shrink-0"
             >
-              <span
-                aria-hidden
-                className="absolute -inset-3 rounded-card bg-brand-yellow"
-                style={{ rotate: `${reduce ? 0 : -p.rotate * 1.4}deg` }}
-              />
-              <div className="relative size-full overflow-hidden rounded-card border-2 border-foreground/10 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-[1.04]">
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  sizes="(min-width: 1024px) 260px, (min-width: 640px) 230px, 200px"
-                  className="object-cover"
-                  loading={i < 3 ? "eager" : "lazy"}
+              {p.kind === "photo" ? (
+                <div className="relative size-full overflow-hidden rounded-[20px] border-[3px] border-foreground bg-muted shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-[1.04]">
+                  <Image
+                    src={p.src}
+                    alt={p.alt}
+                    fill
+                    sizes="(min-width: 1024px) 230px, (min-width: 640px) 210px, 180px"
+                    className="object-cover"
+                    loading={i < 2 ? "eager" : "lazy"}
+                  />
+                </div>
+              ) : (
+                <div
+                  aria-hidden
+                  className="size-full rounded-[20px] border-[3px] border-foreground bg-brand-yellow shadow-[0_14px_30px_-20px_rgba(0,0,0,0.35)]"
                 />
-              </div>
+              )}
             </motion.li>
           ))}
         </motion.ul>
@@ -125,15 +102,23 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
           <div className="mt-12 flex justify-center">
             <Link
               href="/galerie"
-              className="inline-flex items-center justify-center gap-2 rounded-pill bg-brand-yellow text-brand-yellow-ink font-semibold px-7 py-3.5 text-base shadow-[0_14px_30px_-16px_rgba(140,113,17,0.7)] hover:scale-[1.04] hover:brightness-105 transition-all duration-200"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-foreground text-background font-semibold px-8 py-3.5 text-[15px] hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
             >
-              <Camera className="size-4" /> Další fotografie
+              Další fotografie
             </Link>
           </div>
         )}
 
-        <StickGuyDoodle aria-hidden className="mx-auto mt-10 h-24 w-24 opacity-80 animate-float-slow" />
       </div>
+
+      {/* Decorative line with skaters — full width, between gallery and contact */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/illustrations/bento grid menu/line-with-skaters.svg"
+        alt=""
+        aria-hidden
+        className="pointer-events-none w-full mt-8"
+      />
     </section>
   );
 }

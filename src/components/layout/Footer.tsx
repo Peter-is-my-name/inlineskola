@@ -25,18 +25,12 @@ export default function Footer() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Logo + tagline column */}
           <div className="lg:col-span-4">
-            <Logo variant="footer" />
+            <Logo variant="footer-header" />
             <p
               className="mt-12 lg:mt-16 font-display font-semibold text-white text-2xl sm:text-3xl leading-[1.2] max-w-[18ch]"
             >
               Naučte se s námi bruslit jako profík.
             </p>
-            <a
-              href="mailto:info@inlineskola.cz"
-              className="mt-10 inline-block text-footer-muted text-lg hover:text-white transition-colors"
-            >
-              info@inlineskola.cz
-            </a>
           </div>
 
           <NavCol heading="Sitemap" links={SITEMAP} />
@@ -80,8 +74,15 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col-reverse gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-footer-muted text-sm">
+        <div className="mt-14 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <a
+            href="mailto:info@inlineskola.cz"
+            className="text-footer-muted text-lg hover:text-white transition-colors"
+          >
+            info@inlineskola.cz
+          </a>
+          <div className="flex items-center gap-5">
+          <p className="font-display font-semibold text-white text-lg sm:text-xl">
             Sledujte nás na instragramu a našem facebooku!
           </p>
           <div className="flex items-center gap-3">
@@ -103,6 +104,7 @@ export default function Footer() {
             >
               <Instagram className="size-6" />
             </a>
+          </div>
           </div>
         </div>
 

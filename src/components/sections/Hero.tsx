@@ -5,22 +5,27 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
 
 /*
-  Hero — Figma node 1:8041 (Homepage frame 1440×8144).
-  Within the 1440-wide canvas the hero spans y:313 → y:1497 (1184px tall):
-    • Headline "Vítáme vás, všechny malé i velké nadšence"  (1:8541)
-    • Yellow wavy line (1:8093 / line-hero-section.svg) crossing horizontally
-    • Decorative SVG doodles around the headline (1:8554 / 1:8422 / 1:8604 / 1:8582)
-    • Two text-mark SVGs around "vás" and "malé" (hero-text-effect-v1/v2.svg)
-    • iPad/tablet mockup with hero photo (1:8113) and play button
-    • Purple stick figure leaning into the iPad on the bottom-left (1:8623)
+  Hero — Figma node 1:8041 (Homepage frame, 1440 wide).
+  
+  ─────────────────────────────────────────────────────────────────────────────
+   Layout strategy
+  ─────────────────────────────────────────────────────────────────────────────
+  The Figma source is a 1440×1500 stage:
 
-  Positions are kept proportional (% of 1440×1184) so they scale fluidly
-  on every desktop width while preserving the Figma layout. On smaller
-  breakpoints we dim the decorations and reflow the content vertically.
+    • headline area:            y ≈ 240..720
+    • yellow wavy line:         y ≈ 580..820 — spans full width, edge to edge
+    • photo card (918×606):     y ≈ 891..1497, x ≈ 261..1179
+
+  All decorations (purple skater, orange thumb, yellow cyclist & skater, tick
+  marks) are positioned in absolute % coordinates relative to that 1440×1500
+  stage so they scale fluidly across screen sizes while preserving the Figma
+  layout exactly.
+
+  Below `lg` we switch to a different stacked layout that mirrors the Figma
+  mobile artwork (vertical phone, stick-figure leaning on the photo).
 */
 
-const HERO_PHOTO =
-  "https://www.figma.com/api/mcp/asset/669559ef-1af2-4fd5-b9e5-838d8359dc57";
+const HERO_PHOTO = "/photos/hero-skatepark.jpg";
 
 export default function Hero() {
   const reduce = useReducedMotion();
@@ -28,240 +33,287 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative isolate overflow-hidden pb-12 lg:pb-20"
+      className="relative isolate"
     >
-      <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        {/* ============================ DESKTOP CANVAS ============================ */}
-        <div className="relative hidden lg:block w-full mx-auto" style={{ aspectRatio: "1440 / 1184" }}>
-          {/* Yellow wavy line spans full width, ~y 575-784 (top 22-40%) */}
-          <div
-            className="absolute inset-x-0 pointer-events-none"
-            style={{ top: "22%", height: "18%" }}
-            aria-hidden
-          >
-            <Image
-              src="/illustrations/line-hero-section.svg"
-              alt=""
-              width={1440}
-              height={219}
-              className="h-full w-full object-cover"
-              priority
-            />
-          </div>
+      {/* Yellow wavy line with characters — full width, no start/end points */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <motion.img
+        src="/illustrations/hero-line-w-characters.svg"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 w-full hidden lg:block"
+        style={{ top: "6%", zIndex: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={reduce ? undefined : { opacity: 1 }}
+        transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
+      />
 
-          {/* Yellow inline skater — top-right, half overflowing the canvas (Group 75664) */}
-          <Decoration
-            src="/illustrations/hero-yellow-skater.svg"
-            alt=""
-            style={{ left: "95%", top: "10.7%", width: "10.4%" }}
-            originalSize={[149, 125]}
-            float
-          />
+      {/* ===================== DESKTOP STAGE (≥1024px) ===================== */}
+      <div className="hidden lg:block">
+        <div
+          className="relative mx-auto w-full max-w-[1440px]"
+          style={{ aspectRatio: "1440 / 1200" }}
+        >
+          {/* Yellow cyclist now included in hero-line-w-characters.svg (moved outside stage) */}
 
-          {/* Yellow cyclist — left, below headline (Group 75721) */}
-          <Decoration
-            src="/illustrations/hero-yellow-cyclist.svg"
-            alt=""
-            style={{ left: "12%", top: "29%", width: "9%" }}
-            originalSize={[130, 121]}
-            float
-          />
-
-          {/* Purple stick figure — center, behind/around the headline (Group 75722) */}
-          <Decoration
-            src="/illustrations/hero-purple-skater.svg"
-            alt=""
-            style={{ left: "46.2%", top: "12.2%", width: "14.5%" }}
-            originalSize={[210, 231]}
-            wiggle
-          />
-
-          {/* Orange skate splash — left of center, mid-height (Group 75720) */}
-          <Decoration
-            src="/illustrations/hero-orange-skate.svg"
-            alt=""
-            style={{ left: "36.5%", top: "23.4%", width: "10.4%" }}
-            originalSize={[150, 152]}
-          />
-
-          {/* Small line marks beside the headline (hero-text-effect-v1.svg) */}
-          <Decoration
-            src="/illustrations/hero-text-effect-v1.svg"
-            alt=""
-            style={{ left: "63.5%", top: "29.2%", width: "4.1%" }}
-            originalSize={[67, 132]}
-          />
-
-          {/* Star burst between "Vítáme" and "vás" (hero-text-effect-v2.svg) */}
-          <Decoration
-            src="/illustrations/hero-text-effect-v2.svg"
-            alt=""
-            style={{ left: "25.1%", top: "13.1%", width: "4.6%" }}
-            originalSize={[66, 119]}
-          />
-
-          {/* Headline */}
+          {/* ─── Headline (Figma 1:8541) ─────────────────────────────────
+              The text is ABSOLUTELY POSITIONED so we can layer doodles on
+              top without forcing word wrap. Three lines are forced via
+              <br/>; spacing for the inline doodles comes from an em-width
+              non-breaking space which the doodles overlap. */}
           <motion.h1
             id="hero-heading"
-            initial={reduce ? false : { opacity: 0, y: 28 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="absolute font-display font-semibold text-foreground text-center tracking-[-0.02em] leading-[0.92]"
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-x-0 mx-auto text-center font-display font-semibold text-foreground tracking-[-0.02em] leading-[0.95]"
             style={{
-              left: "14.5%",
-              right: "14.5%",
-              top: "10.5%",
-              fontSize: "clamp(64px, 6.4vw, 91.66px)",
+              top: "10%",
+              fontSize: "clamp(44px, 6.36vw, 91.66px)",
             }}
           >
-            <span className="block">
-              Vítáme<span className="inline-block w-[0.7em]" /> vás,
-            </span>
-            <span className="block">
-              všechny<span className="inline-block w-[1em]" /> malé i velké
-            </span>
+            <span className="block whitespace-nowrap">Vítáme&nbsp;&nbsp;&nbsp;vás,</span>
+            <span className="block whitespace-nowrap">všechny&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;malé i velké</span>
             <span className="block">nadšence</span>
           </motion.h1>
 
-          {/* iPad / tablet with hero photo (1:8113) — 918×606 at x:255, y:891 */}
+          {/* ─── Decorations layered over headline ─────────────────────── */}
+
+          {/* Tick marks above "Vítáme" (left side) */}
+          <Decoration
+            src="/illustrations/hero-text-effect-v1.svg"
+            style={{ left: "26%", top: "5%", width: "4%" }}
+            originalSize={[67, 132]}
+            delay={0.25}
+          />
+
+          {/* Purple stick figure — sits in the gap between "Vítáme" and "vás".
+              Centered horizontally on 50% of the canvas (the headline is also
+              centered, so the gap between the two words is at canvas midpoint). */}
+          <Decoration
+            src="/illustrations/hero-purple-skater.svg"
+            style={{
+              left: "55%",
+              top: "14%",
+              width: "9%",
+              transform: "translate(-50%, -50%)",
+            }}
+            originalSize={[210, 231]}
+            wiggle
+            delay={0.35}
+          />
+
+
+          {/* Orange thumbs-up — sits in the gap between "všechny" and "malé".
+              Same horizontal-centre trick as the purple skater above. */}
+          <Decoration
+            src="/illustrations/hero-orange-skate.svg"
+            style={{
+              left: "44%",
+              top: "21%",
+              width: "8.5%",
+              transform: "translate(-50%, -50%)",
+            }}
+            originalSize={[150, 152]}
+            wiggle
+            delay={0.4}
+          />
+
+          {/* Tick marks around "nadšence" (right side) */}
+          <Decoration
+            src="/illustrations/hero-text-effect-v2.svg"
+            style={{ left: "66%", top: "30%", width: "4%", transform: "translate(0%, -50%)" }}
+            originalSize={[66, 119]}
+            delay={0.3}
+          />
+
+          {/* Yellow cyclist now included in hero-line-w-characters.svg */}
+
+          {/* ─── Photo card (Figma 1:8113) ───────────────────────────────
+              918×606 at x=261, y=891 in the 1440×1500 stage. */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 36 }}
+            initial={reduce ? false : { opacity: 0, y: 32 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ delay: 0.18, duration: 0.6, ease: "easeOut" }}
+            transition={{ delay: 0.18, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             className="absolute"
-            style={{ left: "17.7%", top: "48.8%", width: "63.75%", aspectRatio: "918 / 606" }}
+            style={{
+              left: "17%",
+              top: "44%",
+              width: "66%",
+              aspectRatio: "918 / 606",
+            }}
           >
-            <div className="relative size-full rounded-[36px] bg-foreground/95 p-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]">
-              <div className="relative size-full overflow-hidden rounded-[26px] bg-muted">
-                <Image
-                  src={HERO_PHOTO}
-                  alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
-                  fill
-                  sizes="(min-width: 1024px) 918px, 100vw"
-                  className="object-cover object-[center_30%]"
-                  priority
-                />
-                <div className="absolute inset-0 bg-foreground/10" aria-hidden />
-                <button
-                  type="button"
-                  aria-label="Přehrát ukázku"
-                  className="absolute inset-0 m-auto inline-flex size-[88px] items-center justify-center rounded-full bg-cta-green text-foreground border-2 border-foreground pulse-ring hover:scale-105 transition-transform"
-                >
-                  <Play className="size-9 ml-1.5" fill="currentColor" />
-                </button>
-              </div>
+            <div className="relative size-full overflow-hidden rounded-[28px] border-[12px] border-foreground bg-muted shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]">
+              <Image
+                src={HERO_PHOTO}
+                alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
+                fill
+                sizes="(min-width: 1024px) 918px, 100vw"
+                className="object-cover object-[center_30%]"
+                priority
+              />
+              <button
+                type="button"
+                aria-label="Přehrát ukázku"
+                className="absolute inset-0 m-auto inline-flex size-[110px] items-center justify-center rounded-full bg-brand-orange text-white border-[2px] border-foreground pulse-ring hover:scale-105 transition-transform"
+              >
+                <Play className="size-11 ml-2" fill="currentColor" />
+              </button>
             </div>
           </motion.div>
 
-          {/* Purple stick figure leaning on the iPad (1:8623) — bottom-left of iPad */}
-          <Decoration
-            src="/illustrations/hero-purple-skater.svg"
-            alt=""
-            style={{ left: "13%", top: "70%", width: "16%" }}
-            originalSize={[210, 231]}
-            float
-          />
         </div>
+      </div>
 
-        {/* ============================ MOBILE / TABLET ============================ */}
-        <div className="lg:hidden relative pt-4">
+      {/* Yellow wavy line with character — full viewport width */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/illustrations/line-video-section.svg"
+        alt=""
+        aria-hidden
+        className="pointer-events-none hidden lg:block absolute inset-x-0 w-full"
+        style={{ top: "45%", zIndex: -1 }}
+      />
+
+      {/* ===================== MOBILE / TABLET (<1024px) =====================
+          Mirror of the Figma mobile artwork (IS_home_mobil): left-aligned
+          headline, large orange skate icon overlapping the photo top-right,
+          cyan/blue stick figure leaning on the photo bottom-left, and an
+          "O nás" chip directly below the photo. */}
+      <div className="lg:hidden relative px-5 sm:px-7 pt-5 pb-10 overflow-visible">
+        <div className="relative mx-auto max-w-[420px] overflow-visible">
+          {/* Headline — LEFT-aligned, four lines, with two pairs of tick
+              marks (top-right above "Vítáme" and bottom-right after the
+              "nadšence" line). */}
           <motion.h1
             id="hero-heading-mobile"
-            initial={reduce ? false : { opacity: 0, y: 24 }}
+            initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="font-display font-semibold text-foreground text-center tracking-[-0.02em] leading-[0.95] text-[clamp(40px,11vw,72px)]"
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="relative font-display font-bold text-foreground tracking-[-0.025em] leading-[1.0] text-[clamp(44px,12.5vw,64px)]"
           >
             <span className="block">Vítáme</span>
-            <span className="block">vás, všechny</span>
+            <span className="block whitespace-nowrap">vás,všechny</span>
             <span className="block">malé i velké</span>
             <span className="block">nadšence</span>
+
+            {/* Tick marks top-right of "Vítáme" */}
+            <Image
+              src="/illustrations/hero-text-effect-v2.svg"
+              alt=""
+              width={66}
+              height={119}
+              aria-hidden
+              className="absolute -top-3 left-[58%] h-[42px] w-auto"
+            />
+            {/* Tick marks after "nadšence" — bottom-right corner */}
+            <Image
+              src="/illustrations/hero-text-effect-v1.svg"
+              alt=""
+              width={67}
+              height={132}
+              aria-hidden
+              className="absolute right-2 bottom-[6%] h-[40px] w-auto"
+            />
           </motion.h1>
 
-          <Image
-            src="/illustrations/hero-text-effect-v1.svg"
-            alt=""
-            width={67}
-            height={132}
+          {/* Yellow wavy line crossing edge-to-edge below the headline */}
+          <div
+            className="relative mt-6 -mx-5 sm:-mx-7 h-[72px] pointer-events-none"
             aria-hidden
-            className="absolute right-3 top-2 h-[64px] w-auto opacity-90 animate-float-slow"
-          />
-          <Image
-            src="/illustrations/hero-text-effect-v2.svg"
-            alt=""
-            width={66}
-            height={119}
-            aria-hidden
-            className="absolute left-2 top-12 h-[58px] w-auto opacity-90 animate-wiggle"
-          />
-
-          <div className="relative mt-6 h-[70px]" aria-hidden>
+          >
             <Image
               src="/illustrations/line-hero-section.svg"
               alt=""
               fill
-              className="object-cover"
+              className="object-contain"
             />
+            {/* Small yellow cyclist on the line, left side */}
             <Image
-              src="/illustrations/hero-yellow-skater.svg"
+              src="/illustrations/hero-yellow-cyclist.svg"
               alt=""
-              width={120}
-              height={100}
-              aria-hidden
-              className="absolute right-2 -top-4 h-[80px] w-auto animate-float"
-            />
-            <Image
-              src="/illustrations/hero-orange-skate.svg"
-              alt=""
-              width={110}
-              height={110}
-              aria-hidden
-              className="absolute right-[12%] top-2 h-[80px] w-auto"
+              width={130}
+              height={121}
+              className="absolute left-[8%] top-2 h-[58px] w-auto"
             />
           </div>
 
+          {/* Vertical photo card with orange play button + stick-figure
+              leaning on the bottom-left and large orange skate top-right. */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 28 }}
+            initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ delay: 0.18, duration: 0.55 }}
-            className="relative mt-4 mx-auto w-full max-w-[420px]"
+            transition={{ delay: 0.15, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="relative mt-2 mx-auto w-full max-w-[320px] overflow-visible"
           >
-            <div className="relative w-full aspect-[918/606] rounded-[28px] bg-foreground/95 p-2 shadow-[0_24px_50px_-30px_rgba(0,0,0,0.45)]">
-              <div className="relative size-full overflow-hidden rounded-[22px] bg-muted">
-                <Image
-                  src={HERO_PHOTO}
-                  alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
-                  fill
-                  sizes="(max-width:1024px) 100vw, 420px"
-                  className="object-cover object-[center_30%]"
-                  priority
-                />
-                <button
-                  type="button"
-                  aria-label="Přehrát ukázku"
-                  className="absolute inset-0 m-auto inline-flex size-[64px] items-center justify-center rounded-full bg-cta-green text-foreground border-2 border-foreground pulse-ring"
-                >
-                  <Play className="size-7 ml-1" fill="currentColor" />
-                </button>
-              </div>
+            <div className="relative w-full aspect-[330/410] overflow-hidden rounded-[28px] border-[2px] border-foreground bg-muted shadow-[0_18px_44px_-24px_rgba(0,0,0,0.35)]">
+              <Image
+                src={HERO_PHOTO}
+                alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
+                fill
+                sizes="(max-width:1024px) 320px, 320px"
+                className="object-cover object-[center_30%]"
+                priority
+              />
+              <button
+                type="button"
+                aria-label="Přehrát ukázku"
+                className="absolute inset-0 m-auto inline-flex size-[78px] items-center justify-center rounded-full bg-brand-orange text-white border-[1.5px] border-foreground pulse-ring"
+              >
+                <Play className="size-8 ml-1" fill="currentColor" />
+              </button>
             </div>
+
+            {/* Large orange skate icon overlapping photo top-right */}
+            <Image
+              src="/illustrations/hero-orange-skate.svg"
+              alt=""
+              width={150}
+              height={152}
+              aria-hidden
+              className="pointer-events-none absolute -right-2 -top-10 h-[110px] w-auto animate-wiggle"
+            />
+
+            {/* Blue stick figure leaning on photo bottom-left */}
             <Image
               src="/illustrations/hero-purple-skater.svg"
               alt=""
               width={160}
               height={180}
               aria-hidden
-              className="absolute -left-4 -bottom-6 h-[120px] w-auto animate-float-slow"
-            />
-            <Image
-              src="/illustrations/hero-yellow-cyclist.svg"
-              alt=""
-              width={84}
-              height={80}
-              aria-hidden
-              className="absolute -right-3 bottom-0 h-[60px] w-auto"
+              className="pointer-events-none absolute -bottom-2 h-[140px] w-auto animate-float-slow"
+              style={{ filter: "hue-rotate(180deg) saturate(0.85)", left: "0px", transform: "translateX(-160px)" }}
             />
           </motion.div>
+
+          {/* "O nás" lilac chip below photo */}
+          <div className="mt-8 flex justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/90 bg-cat-lilac px-4 py-2 text-[13px] font-medium text-foreground">
+              <span className="inline-block size-1.5 rounded-full bg-foreground" />
+              O nás
+            </span>
+          </div>
+
+          {/* Second wavy line below the photo — more decorative */}
+          <div
+            className="relative mt-4 -mx-5 sm:-mx-7 h-[44px] pointer-events-none"
+            aria-hidden
+          >
+            <Image
+              src="/illustrations/line-hero-section.svg"
+              alt=""
+              fill
+              className="object-contain"
+            />
+            {/* Yellow skater on the line, right side */}
+            <Image
+              src="/illustrations/hero-yellow-skater.svg"
+              alt=""
+              width={149}
+              height={125}
+              className="absolute right-[8%] -top-1 h-[42px] w-auto"
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -269,40 +321,42 @@ export default function Hero() {
 }
 
 /*
-  Absolute-positioned decorative SVG used inside the desktop hero canvas.
-  Width is given as a percentage of the canvas; height is computed from the
-  SVG's intrinsic aspect ratio (`originalSize`). Optional float / wiggle
-  keyframes add subtle life without distracting from the headline.
+  Absolute-positioned decorative SVG. Width is given as a percentage of the
+  canvas; height is computed from the SVG's intrinsic aspect ratio.
 */
 function Decoration({
   src,
-  alt = "",
   style,
   originalSize,
   float = false,
   wiggle = false,
+  delay = 0,
 }: {
   src: string;
-  alt?: string;
   style: React.CSSProperties;
   originalSize: [number, number];
   float?: boolean;
   wiggle?: boolean;
+  delay?: number;
 }) {
+  const reduce = useReducedMotion();
   const [w, h] = originalSize;
   return (
-    <span
+    <motion.span
       className="absolute pointer-events-none"
       style={{ ...style, aspectRatio: `${w} / ${h}` }}
       aria-hidden
+      initial={reduce ? false : { opacity: 0 }}
+      animate={reduce ? undefined : { opacity: 1 }}
+      transition={{ delay, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
     >
       <Image
         src={src}
-        alt={alt}
+        alt=""
         width={w}
         height={h}
         className={`h-full w-full ${float ? "animate-float" : ""} ${wiggle ? "animate-wiggle" : ""}`.trim()}
       />
-    </span>
+    </motion.span>
   );
 }

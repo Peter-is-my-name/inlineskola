@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  variant?: "header" | "footer";
+  variant?: "header" | "footer" | "footer-header";
   className?: string;
   href?: string | null;
 }
@@ -14,7 +14,7 @@ interface LogoProps {
   • Footer: large white "INLINE" wordmark with tilted yellow "ŠKOLA.CZ" pill.
 */
 export function Logo({ variant = "header", className, href = "/" }: LogoProps) {
-  const inner = variant === "footer" ? <FooterLockup /> : <HeaderLockup />;
+  const inner = variant === "footer" ? <FooterLockup /> : variant === "footer-header" ? <HeaderLockupFooter /> : <HeaderLockup />;
 
   if (href === null) {
     return (
@@ -47,6 +47,19 @@ function HeaderLockup() {
       height={39}
       priority
       className="h-9 w-auto sm:h-10 transition-transform duration-300 hover:scale-[1.02]"
+    />
+  );
+}
+
+function HeaderLockupFooter() {
+  return (
+    <Image
+      src="/brand/logo-footer.svg"
+      alt="Inlineškola.cz"
+      width={185}
+      height={39}
+      priority
+      className="h-14 w-auto"
     />
   );
 }

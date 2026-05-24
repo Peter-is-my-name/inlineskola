@@ -72,11 +72,8 @@ export default function Navbar() {
             aria-label="Hlavní"
             className="hidden lg:flex items-center gap-1 xl:gap-2"
           >
-            {NAV_ITEMS.map((item, i) => (
-              <div key={item.href} className="flex items-center">
-                <NavLink item={item} active={pathname === item.href} reduce={!!reduce} />
-                {i < NAV_ITEMS.length - 1 && <Diamond />}
-              </div>
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.href} item={item} active={pathname === item.href} reduce={!!reduce} />
             ))}
           </nav>
 
@@ -151,13 +148,15 @@ function NavLink({
         className={triggerClass}
       >
         {item.label}
-        <ChevronDown
-          className={cn(
-            "size-3.5 -mr-0.5 shrink-0 stroke-[2.25] transition-transform duration-200",
-            open && hasSubmenu && "rotate-180",
-          )}
-          aria-hidden
-        />
+        {hasSubmenu && (
+          <ChevronDown
+            className={cn(
+              "size-3.5 -mr-0.5 shrink-0 stroke-[2.25] transition-transform duration-200",
+              open && "rotate-180",
+            )}
+            aria-hidden
+          />
+        )}
       </Link>
 
       <AnimatePresence>
@@ -191,14 +190,3 @@ function NavLink({
   );
 }
 
-/*
-  Tilted orange diamond separator (Figma rectangles 1:8698-1:8703,
-  7.12px square, rotated 45°, fill #EE8139).
-*/
-function Diamond() {
-  return (
-    <span aria-hidden className="mx-1.5 xl:mx-3 inline-block">
-      <span className="block size-[7px] rotate-45 bg-brand-orange" />
-    </span>
-  );
-}

@@ -26,11 +26,11 @@
   --color-brand-yellow-chip: hsl(63 96% 49%);       /* #EAF604 logo chip only */
 
   /* Form panel + section accents */
-  --color-form-panel: hsl(220 71% 92%);             /* #DDE6FB lavender-blue */
+  --color-form-panel: #DDE6FB;                       /* light blue form panel */
   --color-cat-orange: hsl(28 89% 62%);              /* #F49A4A */
   --color-cat-pink: hsl(351 76% 60%);               /* #E64C66 */
   --color-cat-mint: hsl(149 53% 64%);               /* #73D3A6 */
-  --color-cat-blue: hsl(229 67% 69%);               /* #7C8FE5 */
+  --color-cat-blue: #7D9EEC;                         /* Tábory + form panel blue */
   --color-cat-lilac: hsl(263 60% 76%);              /* #B79CE5 */
 
   /* Sport tile active fill (Figma "Lední bruslení" tile) */
@@ -74,7 +74,7 @@
   --radius-tile: 0.75rem;     /* 12px sport tiles, badges */
   --radius-card: 1.5rem;      /* 24px cards, form panel */
   --radius-banner: 2rem;      /* 32px CTA banner, footer slab */
-  --radius-pill: 9999px;
+  --radius-pill: 20px;
 }
 
 :root {
@@ -128,24 +128,21 @@
 }
 
 /*
-  Hand-drawn yellow underline for highlighted heading words
-  (e.g. "Co je Inlineškola a co nabízíme?").
+  Yellow rounded-pill highlight wrapping a heading word
+  (e.g. "Co je [Inlineškola] a co nabízíme?"). Figma node 1:8094 —
+  yellow fill with thin dark outline, pill-shaped corners.
 */
 .hl {
-  position: relative;
-  white-space: nowrap;
-}
-.hl::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -0.16em 0;
-  height: 0.45em;
+  display: inline-block;
+  padding: 0.08em 0.55em 0.14em;
+  margin: 0 0.1em;
   background: var(--color-brand-yellow);
+  border: 1.5px solid var(--color-foreground);
   border-radius: 9999px;
-  transform: rotate(-1.2deg) scaleY(0.55);
-  transform-origin: center;
-  z-index: -1;
-  filter: blur(0.2px);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: baseline;
+  transform: translateY(-0.04em);
 }
 
 /* Wavy continuous yellow line connecting sections */
@@ -179,7 +176,7 @@
   70% { box-shadow: 0 0 0 28px rgba(249, 217, 101, 0); }
   100% { box-shadow: 0 0 0 0 rgba(249, 217, 101, 0); }
 }
-.pulse-ring { animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.pulse-ring { animation: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 
 /* Custom cream scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

@@ -17,6 +17,13 @@ export default function Home() {
         <ActivitiesBento />
         <GalleryStrip />
         <ContactFormSection />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/illustrations/last-line-w-characters.svg"
+          alt=""
+          aria-hidden
+          className="pointer-events-none w-full block -mt-24"
+        />
         <CTABanner />
       </main>
       <Footer />

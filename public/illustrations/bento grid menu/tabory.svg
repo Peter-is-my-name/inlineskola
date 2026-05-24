@@ -1,0 +1,21 @@
+<svg width="672" height="242" viewBox="0 0 672 242" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_1_8459" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="672" height="242">
+<rect width="672" height="242" rx="25" fill="#F9D965"/>
+</mask>
+<g mask="url(#mask0_1_8459)">
+<path d="M394.101 230.26C399.689 232.123 412.263 241.437 417.852 256.805" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M303.285 23.481C310.265 36.0551 313.621 55.3354 310.268 65.3947" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M441.129 207.904C439.755 195.722 435.612 183.318 430.066 171.817C423.114 157.402 414.798 146.145 409.982 140.814C400.315 130.113 401.18 113.618 411.913 103.971C422.646 94.3237 439.184 95.1775 448.85 105.878C457.013 114.914 468.109 130.316 477.206 149.181C485.111 165.573 492.148 185.904 493.639 207.904" stroke="#2B2B2B" stroke-width="3.16888" stroke-linecap="round"/>
+<circle cx="35.6499" cy="35.6499" r="35.6499" transform="matrix(-0.988823 0.149093 0.149093 0.988823 415.6 27.5479)" stroke="#2B2B2B" stroke-width="3.16888"/>
+<path d="M362.398 87.0047C371.698 90.6224 381.052 87.0943 382.63 77.4712" stroke="#2B2B2B" stroke-width="3.16888" stroke-linecap="round"/>
+<circle cx="4.75333" cy="4.75333" r="4.75333" transform="matrix(-0.931091 -0.364787 -0.364787 0.931091 381.838 59.293)" fill="#2B2B2B"/>
+<circle cx="4.75333" cy="4.75333" r="4.75333" transform="matrix(-0.931091 -0.364787 -0.364787 0.931091 342.404 68.8613)" fill="#2B2B2B"/>
+<path d="M538.002 216.289H247.4" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M246 227.46C247.397 232.118 253.545 245.623 266.957 262.389" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M430.065 129.191C430.888 144.856 429.801 179.056 418.866 190.54C407.931 202.023 376.615 176.612 362.323 162.47" stroke="#2B2B2B" stroke-width="3.16888" stroke-linecap="round"/>
+<path d="M392.703 124.075C381.526 117.087 349.951 106.47 341.009 108.705" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M306.078 72.3809L388.509 228.859M384.317 233.05C382.92 235.379 378.729 241.433 385.714 255.404" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M297.698 72.3815C280.933 65.3959 269.756 45.8361 265.565 30.4678" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+<path d="M297.698 22.0859L268.359 24.8802" stroke="#2B2B2B" stroke-width="2.79425" stroke-linecap="round"/>
+</g>
+</svg>

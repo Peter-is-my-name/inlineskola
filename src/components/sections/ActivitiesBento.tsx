@@ -3,79 +3,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading, HL } from "@/components/ui/HighlightedHeading";
-import {
-  CyclistDoodle,
-  InlineSkaterDoodle,
-  ScooterDoodle,
-  StickGuyDoodle,
-} from "@/components/illustrations/sports";
-import { WavyLine } from "@/components/illustrations/WavyLine";
 
-interface Card {
-  title: string;
-  href: string;
-  copy: string;
-  area: string;        // grid-area
-  bg?: string;
-  photo?: string;
-  alt?: string;
-  doodle?: "cyclist" | "skater" | "scooter" | "stickguy";
-}
+/*
+  Activities bento — Figma node 1:8041 (Homepage).
+  Grid layout matches Figma exactly:
+  Row 1: Tábory (blue, 7col) | Kurzy děti (yellow, 5col) — both 2 rows tall
+  Row 2: Photo kid (3col) | Kurzy dospělí (4col) | Photo inline (5col) — 2 rows tall
+  Row 3: Dále pořádáme (7col) | [continues Kurzy děti / photo inline from row 2]
+  Row 4: Eshop (5col) | Teambuildingy (7col)  [actually: Eshop left, Team right]
+  
+  Figma Bento folder SVGs:
+    tabory.svg, kurzy deti.svg, kurzy dospeli.svg, teambuildingy.svg, blue-brusle.svg
+  Photos: image-kid.png, image-brusleni-kids.png
+*/
 
-const CARDS: Card[] = [
-  {
-    title: "Tábory",
-    href: "/primestske-tabory",
-    copy: "Příměstské tábory v Praze, plné sportu a zážitků celé léto.",
-    area: "tabory",
-    photo:
-      "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1200&q=80",
-    alt: "Skupina dětí na inline bruslích na letním táboře",
-  },
-  {
-    title: "Kurzy děti",
-    href: "/krouzky-pro-deti",
-    copy: "Kroužky a jednodenní campy pro děti — zábavně, hravě, bezpečně.",
-    area: "deti",
-    photo:
-      "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=80",
-    alt: "Dítě s helmou na inline bruslích",
-  },
-  {
-    title: "Kurzy dospělí",
-    href: "/kurzy-pro-dospele",
-    copy: "Naučíme vás stylové bruslení, dokonalé brždění a sebevědomé jízdy.",
-    area: "dospeli",
-    doodle: "skater",
-  },
-  {
-    title: "Dále pořádáme",
-    href: "/jednodenni-akce",
-    copy: "Firemní akce, dárkové poukázky, narozeninové oslavy a noční jízdy.",
-    area: "dale",
-    photo:
-      "https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?auto=format&fit=crop&w=1200&q=80",
-    alt: "Skupina lidí na paddleboardech na vodě",
-  },
-  {
-    title: "Eshop",
-    href: "/eshop",
-    copy: "Vybavení, doplňky a dárkové poukazy.",
-    area: "eshop",
-    doodle: "scooter",
-  },
-  {
-    title: "Teambuildingy",
-    href: "/jednodenni-akce#firemni",
-    copy: "Akce na míru pro firmy — sport, parta a dobrá nálada.",
-    area: "team",
-    doodle: "cyclist",
-  },
-];
+const KID_PHOTO = "/illustrations/bento grid menu/image-kid.png";
+const SKATERS_PHOTO = "/illustrations/bento grid menu/image-brusleni-kids.png";
 
 export default function ActivitiesBento() {
   const reduce = useReducedMotion();
@@ -86,120 +32,176 @@ export default function ActivitiesBento() {
       aria-labelledby="aktivity-heading"
       className="relative py-24 sm:py-32"
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[88px] -translate-y-[42%] opacity-[0.9]"
+      {/* Decorative line — full width, positioned relative to section */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/illustrations/bento grid menu/line-with-character.svg"
+        alt=""
         aria-hidden
-      >
-        <WavyLine className="h-full w-full scale-x-[-1]" />
-      </div>
+        className="pointer-events-none absolute inset-x-0 w-full"
+        style={{ top: "calc(6rem + 390px)", zIndex: -1 }}
+      />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
         <header className="text-center max-w-3xl mx-auto">
-          <SectionPill icon={<StickGuyDoodle className="h-5 w-5" />}>O nás</SectionPill>
+          <SectionPill
+            tone="lilac"
+            icon={
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/illustrations/brusle-icon-inlineskola.svg" alt="" className="size-5" />
+            }
+          >
+            O nás
+          </SectionPill>
           <HighlightedHeading as="h2" size="section" id="aktivity-heading" className="mt-5">
             Co je <HL>Inlineškola</HL> a co nabízíme? Objevte naše aktivity.
           </HighlightedHeading>
-          <p className="mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
+          <p className="mt-6 text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Pro děti pořádáme pravidelné jednodenní campy a kroužky. Učíme zábavnou
-            a hravou formou, různá cvičení prokládají zajímavými hrami.
+            a hravou formou, různá cvičení prokládají zajímavými hrami. Pro děti pořádáme
+            pravidelné jednodenní campy a kroužky. Učíme zábavnou a hravou formou, různá
+            cvičení prokládají zajímavými hrami.
           </p>
         </header>
 
+        {/*
+          Figma grid (12 cols, 5 rows):
+          [tabory  tabory  tabory  tabory  tabory  tabory  tabory  deti  deti  deti  deti  deti ]  row1 160px
+          [photo   photo   photo   kurzy   kurzy   kurzy   kurzy   deti  deti  deti  deti  deti ]  row2 190px
+          [photo   photo   photo   kurzy   kurzy   kurzy   kurzy   skate skate skate skate skate]  row3 190px
+          [photo   photo   photo   kurzy   kurzy   kurzy   kurzy   dale  dale  dale  dale  dale ]  row4 150px
+          [eshop   eshop   eshop   eshop   eshop   team    team    team  team  team  team  team ]  row5 150px
+        */}
         <motion.div
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.1 }}
           variants={{
             hidden: {},
-            show: { transition: { staggerChildren: reduce ? 0 : 0.06 } },
+            show: { transition: { staggerChildren: reduce ? 0 : 0.07 } },
           }}
           className={cn(
-            "mt-14 grid gap-4 sm:gap-5",
-            "grid-cols-1 md:grid-cols-6 md:auto-rows-[160px]",
-            "[grid-template-areas:'tabory'_'deti'_'dospeli'_'dale'_'eshop'_'team']",
-            "md:[grid-template-areas:'tabory_tabory_tabory_deti_deti_deti'_'tabory_tabory_tabory_deti_deti_deti'_'dospeli_dospeli_dale_dale_eshop_eshop'_'dospeli_dospeli_dale_dale_team_team'_'dospeli_dospeli_dale_dale_team_team']",
+            "relative z-10 mt-14 grid gap-4 sm:gap-5",
+            "grid-cols-1",
+            "md:grid-cols-12",
+            "md:grid-rows-[160px_190px_190px_150px_150px]",
+            "md:[grid-template-areas:'tabory_tabory_tabory_tabory_tabory_tabory_tabory_deti_deti_deti_deti_deti'_'photo_photo_photo_kurzy_kurzy_kurzy_kurzy_deti_deti_deti_deti_deti'_'photo_photo_photo_kurzy_kurzy_kurzy_kurzy_skate_skate_skate_skate_skate'_'photo_photo_photo_kurzy_kurzy_kurzy_kurzy_dale_dale_dale_dale_dale'_'eshop_eshop_eshop_eshop_eshop_team_team_team_team_team_team_team']",
           )}
         >
-          {CARDS.map((card) => (
-            <BentoTile key={card.title} card={card} />
-          ))}
+          {/* Tábory */}
+          <Tile href="/primestske-tabory" color="blue" className="md:[grid-area:tabory]" title="Tábory">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/tabory.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain" />
+          </Tile>
+
+          {/* Kurzy děti */}
+          <Tile href="/krouzky-pro-deti" color="yellow" className="md:[grid-area:deti]" title="Kurzy děti">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/kurzy deti.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-2 bottom-0 h-[88%] w-auto object-contain" />
+          </Tile>
+
+          {/* Kid photo + blue-brusle overlay */}
+          <div className="relative overflow-visible md:[grid-area:photo]">
+            <Tile href="/kurzy-pro-dospele" color="photo" className="h-full" title=""
+              photo={KID_PHOTO} photoAlt="Dítě v helmě na inline bruslích" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/blue-brusle.svg" alt="" aria-hidden
+              className="pointer-events-none absolute -left-16 bottom-[12%] h-[28%] w-auto object-contain z-20" />
+          </div>
+
+          {/* Kurzy dospělí */}
+          <Tile href="/kurzy-pro-dospele" color="yellow" className="md:[grid-area:kurzy]" title="Kurzy dospělí">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/kurzy dospeli.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain" />
+          </Tile>
+
+          {/* Skaters photo */}
+          <Tile href="/kurzy-pro-dospele" color="photo" className="md:[grid-area:skate]" title=""
+            photo={SKATERS_PHOTO} photoAlt="Skupina inline bruslařů v helmách" />
+
+          {/* Dále pořádáme */}
+          <Tile href="/jednodenni-akce" color="yellow" className="md:[grid-area:dale]" title="Dále pořádáme">
+            <div className="absolute bottom-5 left-5 flex gap-2 pointer-events-none" aria-hidden>
+              <span className="size-2.5 rounded-full bg-foreground/40" />
+              <span className="size-2.5 rounded-full bg-foreground/40" />
+              <span className="size-2.5 rounded-full bg-foreground/40" />
+            </div>
+          </Tile>
+
+          {/* Eshop */}
+          <Tile href="/eshop" color="yellow" className="md:[grid-area:eshop]" title="Eshop" />
+
+          {/* Teambuildingy */}
+          <Tile href="/jednodenni-akce#firemni" color="yellow" className="md:[grid-area:team]" title="Teambuildingy">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/teambuildingy.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 top-0 h-full w-auto object-contain" />
+          </Tile>
         </motion.div>
       </div>
     </section>
   );
 }
 
-function BentoTile({ card }: { card: Card }) {
-  const reduce = useReducedMotion();
+interface TileProps {
+  href: string;
+  title: string;
+  color: "blue" | "yellow" | "photo";
+  className?: string;
+  children?: React.ReactNode;
+  photo?: string;
+  photoAlt?: string;
+}
+
+function Tile({ href, title, color, className, children, photo, photoAlt }: TileProps) {
+  const isPhoto = color === "photo";
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24 },
-        show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+        hidden: { opacity: 0, y: 16 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
       }}
-      style={{ gridArea: card.area }}
-      className="group relative isolate overflow-hidden rounded-card bg-brand-yellow border border-brand-yellow-ink/15 hover:shadow-[0_30px_60px_-30px_rgba(140,113,17,0.55)] transition-all duration-300 hover:-translate-y-1 min-h-[160px] md:min-h-0"
+      className={cn(
+        "group relative isolate overflow-hidden rounded-[28px] border-[1.5px] border-foreground/90",
+        "transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(0,0,0,0.35)]",
+        "min-h-[180px] md:min-h-0",
+        color === "blue" && "bg-cat-blue",
+        color === "yellow" && "bg-brand-yellow",
+        color === "photo" && "bg-muted",
+        className,
+      )}
     >
-      <Link href={card.href} className="absolute inset-0 z-20" aria-label={card.title} />
+      <Link href={href} className="absolute inset-0 z-30" aria-label={title || "Přejít"} />
 
-      {card.photo && (
+      {isPhoto && photo && (
         <Image
-          src={card.photo}
-          alt={card.alt ?? ""}
+          src={photo}
+          alt={photoAlt ?? ""}
           fill
-          sizes="(min-width: 768px) 33vw, 100vw"
+          sizes="(min-width: 768px) 25vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
       )}
-      {card.photo && (
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-yellow/0 via-foreground/0 to-foreground/55" aria-hidden />
-      )}
 
-      {card.doodle === "skater" && (
-        <InlineSkaterDoodle
-          className="absolute right-2 bottom-0 h-[70%] w-auto opacity-90 transition-transform duration-300 group-hover:rotate-3"
-          aria-hidden
-        />
-      )}
-      {card.doodle === "scooter" && (
-        <ScooterDoodle
-          className="absolute right-3 bottom-1 h-[78%] w-auto opacity-90 transition-transform duration-300 group-hover:-rotate-3"
-          aria-hidden
-        />
-      )}
-      {card.doodle === "cyclist" && (
-        <CyclistDoodle
-          className="absolute right-2 bottom-0 h-[78%] w-auto opacity-90 transition-transform duration-300 group-hover:rotate-3"
-          aria-hidden
-        />
-      )}
+      {children}
 
-      <div className={cn(
-        "absolute inset-0 p-6 sm:p-7 flex flex-col justify-between",
-        card.photo ? "text-white" : "text-brand-yellow-ink",
-      )}>
-        <div>
-          <h3 className="font-display font-semibold text-2xl sm:text-3xl md:text-[clamp(28px,2.6vw,40px)] leading-tight tracking-tight max-w-[14ch]">
-            {card.title}
+      {title && (
+        <div className="absolute inset-0 z-10 p-5 sm:p-6 flex">
+          <h3
+            className={cn(
+              "font-display font-semibold text-2xl sm:text-[28px] tracking-tight leading-tight max-w-[14ch] self-start",
+              color === "blue" && "text-foreground",
+              color === "yellow" && "text-foreground",
+              isPhoto && "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]",
+            )}
+          >
+            {title}
           </h3>
-          <p className={cn(
-            "mt-2 text-sm sm:text-base max-w-[28ch] leading-snug",
-            card.photo ? "text-white/85" : "text-brand-yellow-ink/85",
-          )}>
-            {card.copy}
-          </p>
         </div>
-        <div className="mt-3 flex items-center justify-end">
-          <span className={cn(
-            "inline-flex size-10 items-center justify-center rounded-full transition-transform duration-300 group-hover:rotate-45",
-            card.photo
-              ? "bg-white text-foreground"
-              : "bg-brand-yellow-ink text-brand-yellow",
-          )}>
-            <ArrowUpRight className="size-5" />
-          </span>
-        </div>
-      </div>
+      )}
     </motion.div>
   );
 }

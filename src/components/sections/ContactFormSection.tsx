@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
-import { StickGuyDoodle } from "@/components/illustrations/sports";
+
 
 interface ContactFormSectionProps {
   /** Hide the heading + intro when embedded inside /kontakt page that already shows them. */
@@ -33,32 +34,43 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
     <section
       id="kontakt-form"
       aria-labelledby="kontakt-form-heading"
-      className="relative py-24 sm:py-32"
+      className="relative pt-10 pb-24 sm:pb-32"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
         {!compact && (
-          <header className="text-center max-w-3xl mx-auto">
-            <SectionPill icon={<Mail className="h-4 w-4" />}>Kontaktní formulář</SectionPill>
+          <header className="text-center max-w-4xl mx-auto">
+            <SectionPill tone="green" icon={<Mail className="h-3.5 w-3.5" />}>Kontaktní formulář</SectionPill>
             <HighlightedHeading as="h2" size="section" id="kontakt-form-heading" className="mt-5">
-              Můžete nám nechat zprávu a my se vám
-              <br />
-              ozveme zpět.
+              Můžete nám nechat zprávu a my se vám ozveme zpět.
             </HighlightedHeading>
           </header>
         )}
 
+        <div className="relative mt-12">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="mt-12 grid gap-0 lg:gap-12 lg:grid-cols-2 rounded-card bg-form-panel border border-cat-blue/30 p-6 sm:p-10 lg:p-12 overflow-hidden"
+          className="relative grid gap-0 lg:gap-12 lg:grid-cols-2 rounded-[28px] border-[1.5px] border-foreground/90 p-6 sm:p-10 lg:p-12 overflow-hidden"
+          style={{ backgroundColor: "#BACBEE" }}
         >
+          {/* Contact form character — centered behind the form (Figma) */}
+          <Image
+            src="/illustrations/character-contact-form.svg"
+            alt=""
+            width={280}
+            height={320}
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[100%] w-auto opacity-40"
+            style={{ filter: "invert(52%) sepia(18%) saturate(748%) hue-rotate(182deg) brightness(88%) contrast(85%)" }}
+          />
+
           <div className="relative">
-            <h3 className="font-display font-semibold text-3xl sm:text-4xl tracking-tight text-foreground max-w-md">
+            <h3 className="font-display font-semibold text-[28px] sm:text-[34px] tracking-tight text-foreground max-w-md leading-[1.1]">
               Máte dotazy? Kontaktujte nás!
             </h3>
-            <p className="mt-4 max-w-md text-base text-muted-foreground leading-relaxed">
+            <p className="mt-4 max-w-md text-[15px] text-foreground/75 leading-relaxed">
               Chcete se dozvědět více o našich službách? Kontaktujte nás a zjistěte,
               jak vám naše služby mohou pomoci.
             </p>
@@ -67,11 +79,9 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
               <li><strong className="font-semibold text-foreground">E-mail:</strong> info@inlineskola.cz</li>
               <li><strong className="font-semibold text-foreground">Telefon:</strong> 724 92 92 69 · 775 55 25 57</li>
             </ul>
-
-            <StickGuyDoodle aria-hidden className="hidden lg:block absolute -left-6 bottom-0 h-44 w-44 opacity-90 animate-float-slow" />
           </div>
 
-          <form onSubmit={onSubmit} className="grid grid-cols-2 gap-3 sm:gap-4 mt-8 lg:mt-0">
+          <form onSubmit={onSubmit} className="relative grid grid-cols-2 gap-3 sm:gap-4 mt-8 lg:mt-0">
             <Field id="jmeno" label="Jméno" required />
             <Field id="prijmeni" label="Příjmení" required />
             <Field id="email" label="Email" type="email" required />
@@ -84,16 +94,16 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
                 rows={5}
                 required
                 placeholder="Zpráva"
-                className="w-full rounded-tile border border-cat-blue/30 bg-background-soft px-4 py-3 text-foreground placeholder:text-muted-foreground/80 outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30"
+                className="w-full rounded-[18px] bg-background px-4 py-3 text-foreground placeholder:text-foreground/55 outline-none ring-1 ring-foreground/15 focus:ring-2 focus:ring-brand-yellow"
               />
             </div>
-            <div className="col-span-2 flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="col-span-2 flex items-center gap-2 text-xs text-foreground/70">
               <input
                 id="souhlas"
                 name="souhlas"
                 type="checkbox"
                 required
-                className="size-4 accent-brand-orange"
+                className="size-4 accent-brand-yellow"
               />
               <label htmlFor="souhlas">
                 Souhlasím se zpracováním osobních údajů.
@@ -103,7 +113,7 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className="inline-flex items-center justify-center rounded-pill bg-foreground text-background font-semibold px-7 py-3 text-base disabled:opacity-60 hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
+                className="inline-flex items-center justify-center rounded-pill bg-foreground text-background font-semibold px-8 py-3.5 text-base disabled:opacity-60 hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
               >
                 {status === "submitting" ? "Odesílám…" : "Odeslat"}
               </button>
@@ -118,6 +128,17 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
             </div>
           </form>
         </motion.div>
+
+          {/* Blue character — outside bottom-right of form (Figma) */}
+          <Image
+            src="/illustrations/fullfilled-blue-character.svg"
+            alt=""
+            width={200}
+            height={280}
+            aria-hidden
+            className="pointer-events-none hidden md:block absolute -bottom-24 -right-16 lg:-right-20 h-[260px] lg:h-[320px] w-auto"
+          />
+        </div>
       </div>
     </section>
   );
@@ -143,7 +164,7 @@ function Field({
         type={type}
         required={required}
         placeholder={label}
-        className="w-full rounded-pill border border-cat-blue/30 bg-background-soft px-5 py-3 text-foreground placeholder:text-muted-foreground/80 outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30"
+        className="w-full rounded-pill bg-background px-5 py-3 text-foreground placeholder:text-foreground/55 outline-none ring-1 ring-foreground/15 focus:ring-2 focus:ring-brand-yellow"
       />
     </div>
   );

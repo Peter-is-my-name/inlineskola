@@ -29,7 +29,7 @@ export function SportNav({ active, className }: SportNavProps) {
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <ul
-          className="flex justify-center gap-2 sm:gap-3 lg:gap-3 overflow-x-auto py-4 sm:py-5 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex justify-center gap-2 sm:gap-3 lg:gap-3 overflow-x-auto pt-4 sm:pt-5 pb-12 -mb-6 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="list"
         >
           {SPORT_NAV_ROWS.map((row, i) => {
@@ -46,7 +46,7 @@ export function SportNav({ active, className }: SportNavProps) {
                   <Link
                     href={`/sporty/${slug}`}
                     className={cn(
-                      "group relative flex flex-col items-center justify-between overflow-hidden rounded-[10px] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.35)]",
+                      "group relative flex flex-col items-center justify-between rounded-[10px] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.35)] hover:bg-[#9AC6DF] hover:border-2 hover:border-foreground border-2 border-transparent",
                       "h-[140px] w-[110px] sm:h-[160px] sm:w-[125px] lg:h-[183px] lg:w-[140px]",
                       "px-2 pt-3 pb-3",
                       isActive
