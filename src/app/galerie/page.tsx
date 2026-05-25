@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import GalleryStrip from "@/components/sections/GalleryStrip";
-import CTABanner from "@/components/sections/CTABanner";
+import UnderConstruction from "@/components/sections/UnderConstruction";
 
 export const metadata: Metadata = {
-  title: "Fotogalerie",
-  description:
-    "Momenty z kurzů, táborů a akcí Inlineškola.cz — bruslení, kolečkové brusle, paddleboardy a další sporty v Praze.",
+  title: "Fotogalerie | Ve výstavbě",
+  description: "Stránka je ve výstavbě. Brzy zde najdete fotogalerii z našich kurzů a akcí.",
 };
 
 export default function GaleriePage() {
-  return (
-    <>
-      <Navbar />
-      <main className="pt-[88px]">
-        <GalleryStrip hideMoreLink />
-        <CTABanner />
-      </main>
-      <Footer />
-    </>
-  );
+  return <UnderConstruction />;
 }
