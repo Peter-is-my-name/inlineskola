@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { StickGuyDoodle } from "@/components/illustrations/sports";
 import { WavyLine } from "@/components/illustrations/WavyLine";
+import { SectionLead } from "@/components/ui/SectionLead";
 
 interface PageHeroProps {
   badge?: string;
@@ -67,11 +68,7 @@ export default function PageHero({
           >
             {renderTitle()}
           </h1>
-          {subtitle && (
-            <p className="text-base lg:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              {subtitle}
-            </p>
-          )}
+          {subtitle && <SectionLead>{subtitle}</SectionLead>}
         </motion.div>
       </div>
 

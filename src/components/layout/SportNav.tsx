@@ -25,7 +25,7 @@ export function SportNav({ active, className }: SportNavProps) {
   return (
     <section
       aria-label="Sportovní disciplíny"
-      className={cn("relative z-30", className)}
+      className={cn("relative z-30 hidden lg:block", className)}
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <ul
@@ -68,8 +68,8 @@ export function SportNav({ active, className }: SportNavProps) {
                     </div>
                     <span
                       className={cn(
-                        "font-medium text-[12px] sm:text-[13px] lg:text-[14px] leading-tight text-center mt-1",
-                        isActive ? "text-foreground" : "text-brand-yellow-ink",
+                        "font-medium text-[12px] sm:text-[13px] lg:text-[14px] leading-tight text-center mt-1 text-foreground",
+                        isActive ? "text-foreground" : "text-foreground",
                       )}
                     >
                       {tileLabel}

@@ -33,7 +33,7 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative isolate"
+      className="relative isolate overflow-x-clip"
     >
       {/* Yellow wavy line with characters — full width, no start/end points */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -180,7 +180,7 @@ export default function Hero() {
           headline, large orange skate icon overlapping the photo top-right,
           cyan/blue stick figure leaning on the photo bottom-left, and an
           "O nás" chip directly below the photo. */}
-      <div className="lg:hidden relative px-5 sm:px-7 pt-5 pb-10 overflow-visible">
+      <div className="lg:hidden relative px-5 sm:px-7 pt-10 sm:pt-14 pb-10 overflow-visible">
         <div className="relative mx-auto max-w-[420px] overflow-visible">
           {/* Headline — LEFT-aligned, four lines, with two pairs of tick
               marks (top-right above "Vítáme" and bottom-right after the
@@ -193,7 +193,7 @@ export default function Hero() {
             className="relative font-display font-bold text-foreground tracking-[-0.025em] leading-[1.0] text-[clamp(44px,12.5vw,64px)]"
           >
             <span className="block">Vítáme</span>
-            <span className="block whitespace-nowrap">vás,všechny</span>
+            <span className="block whitespace-nowrap">vás, všechny</span>
             <span className="block">malé i velké</span>
             <span className="block">nadšence</span>
 
@@ -204,7 +204,7 @@ export default function Hero() {
               width={66}
               height={119}
               aria-hidden
-              className="absolute -top-3 left-[58%] h-[42px] w-auto"
+              className="absolute top-52 sm:top-52 left-[74%] sm:left-[76%] h-[58px] sm:h-[58px] w-auto"
             />
             {/* Tick marks after "nadšence" — bottom-right corner */}
             <Image
@@ -213,20 +213,21 @@ export default function Hero() {
               width={67}
               height={132}
               aria-hidden
-              className="absolute right-2 bottom-[6%] h-[40px] w-auto"
+              className="absolute left-[56%] sm:left-[56%] sm:right-auto bottom-[85%] sm:bottom-[78%] h-[58px] sm:h-[90px] w-auto -scale-x-100"
             />
           </motion.h1>
 
           {/* Yellow wavy line crossing edge-to-edge below the headline */}
           <div
-            className="relative mt-6 -mx-5 sm:-mx-7 h-[72px] pointer-events-none"
+            className="relative mt-6 left-1/2 -translate-x-1/2 w-screen pointer-events-none"
             aria-hidden
           >
             <Image
               src="/illustrations/line-hero-section.svg"
               alt=""
-              fill
-              className="object-contain"
+              width={1440}
+              height={219}
+              className="block w-full h-auto"
             />
             {/* Small yellow cyclist on the line, left side */}
             <Image
@@ -234,7 +235,7 @@ export default function Hero() {
               alt=""
               width={130}
               height={121}
-              className="absolute left-[8%] top-2 h-[58px] w-auto"
+              className="absolute left-[8%] bottom-[10%] h-[58px] w-auto"
             />
           </div>
 
@@ -244,9 +245,9 @@ export default function Hero() {
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="relative mt-2 mx-auto w-full max-w-[320px] overflow-visible"
+            className="relative mt-2 mx-auto w-full max-w-[320px] sm:max-w-[780px] overflow-visible"
           >
-            <div className="relative w-full aspect-[330/410] overflow-hidden rounded-[28px] border-[2px] border-foreground bg-muted shadow-[0_18px_44px_-24px_rgba(0,0,0,0.35)]">
+            <div className="relative w-full aspect-[330/410] sm:aspect-[16/10] overflow-hidden rounded-[28px] border-[2px] sm:border-[10px] border-foreground bg-muted shadow-[0_18px_44px_-24px_rgba(0,0,0,0.35)] sm:shadow-[0_28px_56px_-28px_rgba(0,0,0,0.4)]">
               <Image
                 src={HERO_PHOTO}
                 alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
@@ -258,9 +259,9 @@ export default function Hero() {
               <button
                 type="button"
                 aria-label="Přehrát ukázku"
-                className="absolute inset-0 m-auto inline-flex size-[78px] items-center justify-center rounded-full bg-brand-orange text-white border-[1.5px] border-foreground pulse-ring"
+                className="absolute inset-0 m-auto inline-flex size-[78px] sm:size-[104px] items-center justify-center rounded-full bg-brand-orange text-white border-[1.5px] sm:border-2 border-foreground pulse-ring"
               >
-                <Play className="size-8 ml-1" fill="currentColor" />
+                <Play className="size-8 sm:size-11 ml-1 sm:ml-2" fill="currentColor" />
               </button>
             </div>
 
@@ -296,14 +297,15 @@ export default function Hero() {
 
           {/* Second wavy line below the photo — more decorative */}
           <div
-            className="relative mt-4 -mx-5 sm:-mx-7 h-[44px] pointer-events-none"
+            className="relative mt-4 left-1/2 -translate-x-1/2 w-screen pointer-events-none"
             aria-hidden
           >
             <Image
               src="/illustrations/line-hero-section.svg"
               alt=""
-              fill
-              className="object-contain"
+              width={1440}
+              height={219}
+              className="block w-full h-auto -scale-x-100"
             />
             {/* Yellow skater on the line, right side */}
             <Image
@@ -311,7 +313,7 @@ export default function Hero() {
               alt=""
               width={149}
               height={125}
-              className="absolute right-[8%] -top-1 h-[42px] w-auto"
+              className="absolute right-[8%] top-[20%] h-[42px] w-auto"
             />
           </div>
         </div>

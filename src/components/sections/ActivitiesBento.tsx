@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading, HL } from "@/components/ui/HighlightedHeading";
+import { SectionLead } from "@/components/ui/SectionLead";
 
 /*
   Activities bento — Figma node 1:8041 (Homepage).
@@ -56,12 +57,12 @@ export default function ActivitiesBento() {
           <HighlightedHeading as="h2" size="section" id="aktivity-heading" className="mt-5">
             Co je <HL>Inlineškola</HL> a co nabízíme? Objevte naše aktivity.
           </HighlightedHeading>
-          <p className="mt-6 text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          <SectionLead className="mt-6">
             Pro děti pořádáme pravidelné jednodenní campy a kroužky. Učíme zábavnou
             a hravou formou, různá cvičení prokládají zajímavými hrami. Pro děti pořádáme
             pravidelné jednodenní campy a kroužky. Učíme zábavnou a hravou formou, různá
             cvičení prokládají zajímavými hrami.
-          </p>
+          </SectionLead>
         </header>
 
         {/*
@@ -92,14 +93,20 @@ export default function ActivitiesBento() {
           <Tile href="/primestske-tabory" color="blue" className="md:[grid-area:tabory]" title="Tábory">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/illustrations/bento grid menu/tabory.svg" alt="" aria-hidden
-              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain" />
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain transition-opacity duration-300 group-hover:opacity-0" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/hover-tabory.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </Tile>
 
           {/* Kurzy děti */}
           <Tile href="/krouzky-pro-deti" color="yellow" className="md:[grid-area:deti]" title="Kurzy děti">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/illustrations/bento grid menu/kurzy deti.svg" alt="" aria-hidden
-              className="pointer-events-none absolute right-2 bottom-0 h-[88%] w-auto object-contain" />
+              className="pointer-events-none absolute right-2 bottom-0 h-[88%] w-auto object-contain transition-opacity duration-300 group-hover:opacity-0" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/hover-kurzy deti.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-2 bottom-0 h-[88%] w-auto object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </Tile>
 
           {/* Kid photo + blue-brusle overlay */}
@@ -115,7 +122,10 @@ export default function ActivitiesBento() {
           <Tile href="/kurzy-pro-dospele" color="yellow" className="md:[grid-area:kurzy]" title="Kurzy dospělí">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/illustrations/bento grid menu/kurzy dospeli.svg" alt="" aria-hidden
-              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain" />
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain transition-opacity duration-300 group-hover:opacity-0" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/hover-kurzy dospeli.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 bottom-0 h-[90%] w-auto object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </Tile>
 
           {/* Skaters photo */}
@@ -138,7 +148,10 @@ export default function ActivitiesBento() {
           <Tile href="/jednodenni-akce#firemni" color="yellow" className="md:[grid-area:team]" title="Teambuildingy">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/illustrations/bento grid menu/teambuildingy.svg" alt="" aria-hidden
-              className="pointer-events-none absolute right-0 top-0 h-full w-auto object-contain" />
+              className="pointer-events-none absolute right-0 top-0 h-full w-auto object-contain transition-opacity duration-300 group-hover:opacity-0" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/bento grid menu/hover-teambuildingy.svg" alt="" aria-hidden
+              className="pointer-events-none absolute right-0 top-0 h-full w-auto object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </Tile>
         </motion.div>
       </div>
@@ -166,10 +179,9 @@ function Tile({ href, title, color, className, children, photo, photoAlt }: Tile
       }}
       className={cn(
         "group relative isolate overflow-hidden rounded-[28px] border-[1.5px] border-foreground/90",
-        "transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(0,0,0,0.35)]",
         "min-h-[180px] md:min-h-0",
-        color === "blue" && "bg-cat-blue",
-        color === "yellow" && "bg-brand-yellow",
+        color === "blue" && "bg-brand-yellow hover:bg-cat-blue transition-colors duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(0,0,0,0.35)]",
+        color === "yellow" && "bg-brand-yellow hover:bg-cat-blue transition-colors duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(0,0,0,0.35)]",
         color === "photo" && "bg-muted",
         className,
       )}

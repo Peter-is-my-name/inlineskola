@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Mail, Phone } from "lucide-react";
 import { Logo } from "@/components/illustrations/Logo";
+import { SectionLead } from "@/components/ui/SectionLead";
 
 export default function UnderConstruction() {
   const reduce = useReducedMotion();
@@ -59,10 +60,10 @@ export default function UnderConstruction() {
           </h1>
 
           {/* Description */}
-          <p className="mb-8 text-lg text-muted-foreground leading-relaxed max-w-lg mx-auto">
-            Tato stránka se připravuje. Brzy zde najdete všechny informace o našich kurzech, 
+          <SectionLead className="mb-8" maxWidth="2xl">
+            Tato stránka se připravuje. Brzy zde najdete všechny informace o našich kurzech,
             akcích a službách. Zatím se můžete podívat na naši hlavní stránku nebo nás kontaktovat.
-          </p>
+          </SectionLead>
 
           {/* Contact Info */}
           <motion.div

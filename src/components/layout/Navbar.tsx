@@ -8,6 +8,7 @@ import { ChevronDown, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/illustrations/Logo";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { SPORT_NAV_ROWS, sportStripLabel } from "@/data/sport-nav";
 
 /*
   Header — Figma node 1:8691 (Group 75735) on the desktop homepage frame.
@@ -55,6 +56,7 @@ export default function Navbar() {
   }, []);
 
   return (
+    <>
     <motion.header
       initial={false}
       className={cn(
@@ -68,14 +70,36 @@ export default function Navbar() {
         <div className="flex items-center justify-between gap-4 h-[72px] lg:h-[80px]">
           <Logo />
 
-          <nav
-            aria-label="Hlavní"
-            className="hidden lg:flex items-center gap-1 xl:gap-2"
-          >
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.href} item={item} active={pathname === item.href} reduce={!!reduce} />
-            ))}
-          </nav>
+          <AnimatePresence>
+            {scrolled && (
+              <motion.nav
+                key="sport-nav"
+                aria-label="Sportovní disciplíny"
+                initial={reduce ? false : { opacity: 0, y: -8 }}
+                animate={reduce ? undefined : { opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                className="hidden lg:flex items-center gap-1 xl:gap-2"
+              >
+                {SPORT_NAV_ROWS.map((row) => {
+                  const href = `/sporty/${row.slug}`;
+                  const active = pathname === href;
+                  return (
+                    <Link
+                      key={row.slug}
+                      href={href}
+                      className={cn(
+                        "inline-flex items-center rounded-[10px] px-3 py-2 text-[14px] font-semibold leading-none text-foreground transition-colors duration-200",
+                        active ? "bg-nav-active-pill" : "hover:bg-nav-hover-pill",
+                      )}
+                    >
+                      {sportStripLabel(row)}
+                    </Link>
+                  );
+                })}
+              </motion.nav>
+            )}
+          </AnimatePresence>
 
           <div className="hidden lg:flex shrink-0 items-center">
             <Link
@@ -97,8 +121,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} />
     </motion.header>
+    <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} />
+    </>
   );
 }
 

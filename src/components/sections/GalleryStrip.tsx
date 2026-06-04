@@ -7,6 +7,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { Camera } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
+import { SectionLead } from "@/components/ui/SectionLead";
 
 /*
   Gallery cards mirror the Figma row: photos and "empty yellow" tiles
@@ -26,6 +27,8 @@ const PHOTOS: GalleryCard[] = [
   { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: 3 },
   { kind: "yellow", rotate: -4 },
   { kind: "photo", src: "/photos/kid-D107.jpg", alt: "Dítě s helmou na inline kurzu", rotate: 2 },
+  { kind: "yellow", rotate: 5 },
+  { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: -3 },
 ];
 
 interface GalleryStripProps {
@@ -55,11 +58,11 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
           <HighlightedHeading as="h2" size="section" id="galerie-heading" className="mt-5">
             Je to hlavně o zážitcích!
           </HighlightedHeading>
-          <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+          <SectionLead className="mt-6">
             Pro děti pořádáme pravidelné jednodenní campy a kroužky. Učíme zábavnou
             a hravou formou, různá cvičení prokládají zajímavými hrami. Pro děti
             pořádáme pravidelné jednodenní campy a kroužky.
-          </p>
+          </SectionLead>
         </header>
 
         <motion.ul

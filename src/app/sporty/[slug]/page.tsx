@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import UnderConstruction from "@/components/sections/UnderConstruction";
+import Navbar from "@/components/layout/Navbar";
+import { SportNav } from "@/components/layout/SportNav";
+import Footer from "@/components/layout/Footer";
+import GalleryStrip from "@/components/sections/GalleryStrip";
+import CTABanner from "@/components/sections/CTABanner";
+import SportDetail from "@/components/sections/SportDetail";
 import { SPORT_NAV_ROWS } from "@/data/sport-nav";
+import { getSportDetail } from "@/data/sports-detail";
 
 export function generateStaticParams() {
   return SPORT_NAV_ROWS.map(({ slug }) => ({ slug }));
@@ -13,11 +19,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const row = SPORT_NAV_ROWS.find((r) => r.slug === slug);
-  if (!row) return { title: "Sport | Ve výstavbě" };
+  const detail = getSportDetail(slug);
+  if (!detail) return { title: "Sport | Inlineškola.cz" };
   return {
-    title: `${row.label} | Ve výstavbě`,
-    description: `Stránka je ve výstavbě. Brzy zde najdete informace o ${row.label}.`,
+    title: `${detail.title} | Inlineškola.cz`,
+    description: detail.description,
   };
 }
 
@@ -27,8 +33,19 @@ export default async function SportLandingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const row = SPORT_NAV_ROWS.find((r) => r.slug === slug);
-  if (!row) notFound();
+  const detail = getSportDetail(slug);
+  if (!detail) notFound();
 
-  return <UnderConstruction />;
+  return (
+    <>
+      <Navbar />
+      <main className="pt-[72px] lg:pt-[80px]">
+        <SportNav active={detail.slug} />
+        <SportDetail detail={detail} />
+        <GalleryStrip />
+        <CTABanner />
+      </main>
+      <Footer />
+    </>
+  );
 }
