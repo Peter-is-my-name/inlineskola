@@ -11,45 +11,63 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { SPORT_NAV_ROWS, sportStripLabel } from "@/data/sport-nav";
 
 /*
-  Header — Figma node 1:8691 (Group 75735) on the desktop homepage frame.
-  • Logo (left), 6 nav links separated by tilted orange diamonds, green
-    "Kontaktujte nás" pill on the right.
-  • The active item gets a subtle beige pill behind it (Figma node 1:8697).
-  • "Kurzy pro dospělé" opens a small white dropdown with course shortcuts
-    (Figma frame 1:8692).
+  Header — main nav (logo + 3 top-level items + contact CTA) +
+  sticky yellow sports subheader that slides in after scrolling.
 */
 type NavItem = {
   href: string;
   label: string;
   /** When provided, shows a chevron and opens a dropdown on hover/focus. */
   submenu?: { href: string; label: string }[];
+  /** Yellow pill highlight (no submenu). */
+  highlight?: boolean;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/organizace", label: "Organizace" },
-  { href: "/krouzky-pro-deti", label: "Kroužky pro děti" },
   {
-    href: "/kurzy-pro-dospele",
-    label: "Kurzy pro dospělé",
+    href: "/o-nas",
+    label: "O NÁS",
     submenu: [
-      { href: "/sporty/ledni-brusleni", label: "Lední bruslení" },
-      { href: "/sporty/brusleni", label: "Inline bruslení" },
-      { href: "/sporty/paddleboardy", label: "Výlet paddleboard" },
+      { href: "/organizace", label: "Náš tým" },
+      { href: "/galerie", label: "Galerie" },
+      { href: "/vseobecne-podminky", label: "Všeobecné podmínky" },
+      { href: "/organizace#pripoj-se", label: "Připoj se k nám" },
+      { href: "/kontakt", label: "Kontakt" },
+      { href: "/organizace#podporuji", label: "Podporují nás tyto subjekty" },
     ],
   },
-  { href: "/individualni-vyuka", label: "Individuální výuka" },
-  { href: "/jednodenni-akce", label: "Jednodenní akce" },
-  { href: "/primestske-tabory", label: "Příměstské tábory" },
+  {
+    href: "/primestske-tabory",
+    label: "PŘÍMĚSTSKÉ TÁBORY",
+    highlight: true,
+  },
+  {
+    href: "/dale-nabizime",
+    label: "DÁLE NABÍZÍME",
+    submenu: [
+      { href: "/dale-nabizime/bruslirna", label: "Bruslírna" },
+      { href: "/dale-nabizime/darkove-poukazky", label: "Dárkové poukázky" },
+      { href: "/dale-nabizime/firemni-akce", label: "Firemní akce" },
+      { href: "/dale-nabizime/pro-skolky-a-skoly", label: "Pro školky a školy" },
+      { href: "/dale-nabizime/nocni-jizdy", label: "Noční jízdy" },
+      { href: "/dale-nabizime/narozeninove-oslavy", label: "Narozeninové oslavy" },
+    ],
+  },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [subVisible, setSubVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setSubVisible(y > 180);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -57,29 +75,73 @@ export default function Navbar() {
 
   return (
     <>
-    <motion.header
-      initial={false}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
-        scrolled
-          ? "bg-background/85 backdrop-blur-xl shadow-[0_2px_24px_-18px_rgba(0,0,0,0.35)]"
-          : "bg-background/70 backdrop-blur-md",
-      )}
-    >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between gap-4 h-[72px] lg:h-[80px]">
-          <Logo />
+      <motion.header
+        initial={false}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
+          scrolled
+            ? "bg-background/85 backdrop-blur-xl shadow-[0_2px_24px_-18px_rgba(0,0,0,0.35)]"
+            : "bg-background/70 backdrop-blur-md",
+        )}
+      >
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <div className="flex items-center justify-between gap-4 h-[72px] lg:h-[80px]">
+            <Logo />
 
-          <AnimatePresence>
-            {scrolled && (
-              <motion.nav
-                key="sport-nav"
+            {/* Desktop main nav */}
+            <nav
+              className="hidden lg:flex items-center gap-1 xl:gap-2"
+              aria-label="Hlavní navigace"
+            >
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={
+                    pathname === item.href ||
+                    pathname.startsWith(item.href + "/")
+                  }
+                  reduce={!!reduce}
+                />
+              ))}
+            </nav>
+
+            <div className="hidden lg:flex shrink-0 items-center">
+              <Link
+                href="/kontakt"
+                className="inline-flex items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground font-medium px-5 py-2 text-[14px] transition-all duration-200 hover:scale-[1.04] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+              >
+                Kontaktujte nás
+              </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Otevřít menu"
+              className="lg:hidden inline-flex size-11 items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground"
+            >
+              <Menu className="size-5" />
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      {/* Sticky yellow sports subheader — slides in below main header after sport strip is scrolled past */}
+      <AnimatePresence>
+        {subVisible && (
+          <motion.div
+            key="sports-subheader"
+            initial={reduce ? false : { opacity: 0, y: -8 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="hidden lg:block fixed inset-x-0 top-[80px] z-40 bg-brand-yellow border-b border-foreground/10 shadow-[0_2px_12px_-8px_rgba(0,0,0,0.18)]"
+          >
+            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+              <nav
+                className="flex items-center justify-center gap-0.5 h-10"
                 aria-label="Sportovní disciplíny"
-                initial={reduce ? false : { opacity: 0, y: -8 }}
-                animate={reduce ? undefined : { opacity: 1, y: 0 }}
-                exit={reduce ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="hidden lg:flex items-center gap-1 xl:gap-2"
               >
                 {SPORT_NAV_ROWS.map((row) => {
                   const href = `/sporty/${row.slug}`;
@@ -89,40 +151,23 @@ export default function Navbar() {
                       key={row.slug}
                       href={href}
                       className={cn(
-                        "inline-flex items-center rounded-[10px] px-3 py-2 text-[14px] font-semibold leading-none text-foreground transition-colors duration-200",
-                        active ? "bg-nav-active-pill" : "hover:bg-nav-hover-pill",
+                        "inline-flex items-center rounded-[8px] px-3 py-1.5 text-[14px] font-semibold leading-none text-foreground transition-colors duration-200",
+                        active
+                          ? "bg-foreground/15"
+                          : "hover:bg-foreground/10",
                       )}
                     >
                       {sportStripLabel(row)}
                     </Link>
                   );
                 })}
-              </motion.nav>
-            )}
-          </AnimatePresence>
+              </nav>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          <div className="hidden lg:flex shrink-0 items-center">
-            <Link
-              href="/kontakt"
-              className="inline-flex items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground font-medium px-5 py-2 text-[14px] transition-all duration-200 hover:scale-[1.04] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-            >
-              Kontaktujte nás
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Otevřít menu"
-            className="lg:hidden inline-flex size-11 items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground"
-          >
-            <Menu className="size-5" />
-          </button>
-        </div>
-      </div>
-
-    </motion.header>
-    <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} />
+      <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} />
     </>
   );
 }
@@ -147,6 +192,22 @@ function NavLink({
   const onLeave = () => {
     closeTimer.current = setTimeout(() => setOpen(false), 120);
   };
+
+  if (item.highlight) {
+    return (
+      <Link
+        href={item.href}
+        className={cn(
+          "inline-flex items-center rounded-pill px-4 py-2 text-[14px] font-bold leading-none border border-foreground transition-all duration-200",
+          active
+            ? "bg-brand-yellow text-foreground"
+            : "bg-brand-yellow text-foreground hover:brightness-105 hover:scale-[1.03]",
+        )}
+      >
+        {item.label}
+      </Link>
+    );
+  }
 
   const triggerOpen = hasSubmenu && open;
   const triggerClass = cn(
@@ -192,11 +253,9 @@ function NavLink({
             exit={reduce ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             role="menu"
-            className="absolute left-1/2 -translate-x-1/2 top-full pt-1 z-50 w-[min(100vw-2rem,220px)]"
+            className="absolute left-1/2 -translate-x-1/2 top-full pt-1 z-50 w-[min(100vw-2rem,240px)]"
           >
-            <div
-              className="rounded-[22px] bg-nav-dropdown-bg py-4 px-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.28)] border border-foreground/5"
-            >
+            <div className="rounded-[22px] bg-nav-dropdown-bg py-4 px-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.28)] border border-foreground/5">
               {item.submenu!.map((sub) => (
                 <Link
                   key={sub.href}
