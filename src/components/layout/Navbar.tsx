@@ -25,7 +25,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    href: "/o-nas",
+    href: "/organizace",
     label: "O NÁS",
     submenu: [
       { href: "/organizace", label: "Náš tým" },

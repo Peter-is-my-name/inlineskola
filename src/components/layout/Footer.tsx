@@ -38,7 +38,7 @@ export default function Footer() {
 
           <div className="lg:col-span-2">
             <h4 className="font-display font-semibold text-white text-base mb-3">Společnost</h4>
-            <div className="space-y-3 text-footer-muted text-sm leading-snug">
+            <div className="space-y-3 text-footer-muted text-base leading-snug">
               <div>
                 <p>Sportfun Camp s.r.o.</p>
                 <p>IČ: 04966881</p>
@@ -54,7 +54,7 @@ export default function Footer() {
 
           <div className="lg:col-span-2">
             <h4 className="font-display font-semibold text-white text-base mb-3">Kontakt</h4>
-            <ul className="space-y-1 text-footer-muted text-sm">
+            <ul className="space-y-1 text-footer-muted text-base">
               <li>
                 <a href="mailto:info@inlineskola.cz" className="hover:text-white transition-colors">
                   info@inlineskola.cz
@@ -111,11 +111,21 @@ export default function Footer() {
         <hr className="mt-10 border-white/10" />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-footer-muted text-xs sm:text-sm">
           <p>© {new Date().getFullYear()} Inlineškola.cz</p>
-          <p>
+          <p className="flex items-center gap-1.5">
             Made by{" "}
-            <Link href="https://pexxa.com" className="hover:text-white">
-              PEXXA
-            </Link>
+            <a
+              href="https://nosleephouse.cz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <img
+                src="/brand/nsh-black.svg"
+                alt="nosleephouse logo"
+                className="h-4 w-auto brightness-0 invert"
+              />
+              nosleephouse™
+            </a>
           </p>
           <div className="flex gap-4">
             <Link href="/zasady-ochrany-osobnich-udaju" className="hover:text-white">
@@ -141,7 +151,7 @@ function NavCol({
   return (
     <div className="lg:col-span-2">
       <h4 className="font-display font-semibold text-white text-base mb-3">{heading}</h4>
-      <ul className="space-y-1 text-footer-muted text-sm">
+      <ul className="space-y-1 text-footer-muted text-base">
         {links.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="hover:text-white transition-colors">

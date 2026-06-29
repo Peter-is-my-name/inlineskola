@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Camera } from "lucide-react";
+import { Camera, Instagram, Facebook } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
@@ -16,18 +16,18 @@ import { SectionLead } from "@/components/ui/SectionLead";
 */
 type GalleryCard =
   | { kind: "photo"; src: string; alt: string; rotate: number }
-  | { kind: "yellow"; rotate: number };
+  | { kind: "yellow"; rotate: number; href: string; platform: "Instagram" | "Facebook" };
 
 const PHOTOS: GalleryCard[] = [
-  { kind: "yellow", rotate: 5 },
+  { kind: "yellow", rotate: 5, href: "https://www.instagram.com/inlineskola.cz/", platform: "Instagram" },
   { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: -2 },
-  { kind: "yellow", rotate: -6 },
+  { kind: "yellow", rotate: -6, href: "https://www.facebook.com/inlineskola.cz", platform: "Facebook" },
   { kind: "photo", src: "/photos/kid-D107.jpg", alt: "Dítě s helmou na inline kurzu", rotate: -3 },
-  { kind: "yellow", rotate: 4 },
+  { kind: "yellow", rotate: 4, href: "https://www.instagram.com/inlineskola.cz/", platform: "Instagram" },
   { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: 3 },
-  { kind: "yellow", rotate: -4 },
+  { kind: "yellow", rotate: -4, href: "https://www.facebook.com/inlineskola.cz", platform: "Facebook" },
   { kind: "photo", src: "/photos/kid-D107.jpg", alt: "Dítě s helmou na inline kurzu", rotate: 2 },
-  { kind: "yellow", rotate: 5 },
+  { kind: "yellow", rotate: 5, href: "https://www.instagram.com/inlineskola.cz/", platform: "Instagram" },
   { kind: "photo", src: "/photos/kid-D190.jpg", alt: "Skupina dětí v helmách na inline bruslích", rotate: -3 },
 ];
 
@@ -92,10 +92,28 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
                   />
                 </div>
               ) : (
-                <div
-                  aria-hidden
-                  className="size-full rounded-[20px] border-[3px] border-foreground bg-brand-yellow shadow-[0_14px_30px_-20px_rgba(0,0,0,0.35)]"
-                />
+                <a
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Sledujte nás na ${p.platform}`}
+                  className="relative size-full rounded-[20px] border-[3px] border-foreground bg-brand-yellow shadow-[0_14px_30px_-20px_rgba(0,0,0,0.35)] flex flex-col items-center justify-center gap-2 transition-opacity duration-200 hover:opacity-80"
+                >
+                  {p.platform === "Instagram" ? (
+                    <Instagram className="size-8" aria-hidden />
+                  ) : (
+                    <Facebook className="size-8" aria-hidden />
+                  )}
+                  <span className="text-sm font-semibold">{p.platform}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand/mac-icon.jpg"
+                    alt=""
+                    aria-hidden
+                    className="absolute bottom-3 right-3 w-9 h-9 object-contain"
+                    style={{ mixBlendMode: "multiply" }}
+                  />
+                </a>
               )}
             </motion.li>
           ))}
