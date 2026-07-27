@@ -31,7 +31,7 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/organizace", label: "Náš tým" },
       { href: "/galerie", label: "Galerie" },
       { href: "/vseobecne-podminky", label: "Všeobecné podmínky" },
-      { href: "/organizace#pripoj-se", label: "Připoj se k nám" },
+      { href: "/pripoj-se-k-nam", label: "Připoj se k nám" },
       { href: "/kontakt", label: "Kontakt" },
       { href: "/organizace#podporuji", label: "Podporují nás tyto subjekty" },
     ],
@@ -109,7 +109,7 @@ export default function Navbar() {
             <div className="hidden lg:flex shrink-0 items-center">
               <Link
                 href="/kontakt"
-                className="inline-flex items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground font-medium px-5 py-2 text-[14px] transition-all duration-200 hover:scale-[1.04] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+                className="inline-flex items-center justify-center rounded-[10px] bg-cta-green border border-foreground text-foreground font-medium px-5 py-2 text-[14px] transition-all duration-200 hover:scale-[1.04] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
               >
                 Kontaktujte nás
               </Link>
@@ -119,7 +119,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Otevřít menu"
-              className="lg:hidden inline-flex size-11 items-center justify-center rounded-pill bg-cta-green border border-foreground text-foreground"
+              className="lg:hidden inline-flex size-11 items-center justify-center rounded-[10px] bg-cta-green border border-foreground text-foreground"
             >
               <Menu className="size-5" />
             </button>
@@ -198,7 +198,7 @@ function NavLink({
       <Link
         href={item.href}
         className={cn(
-          "inline-flex items-center rounded-pill px-4 py-2 text-[14px] font-bold leading-none border border-foreground transition-all duration-200",
+          "inline-flex items-center rounded-[10px] px-4 py-2 text-[14px] font-bold leading-none border border-foreground transition-all duration-200",
           active
             ? "bg-brand-yellow text-foreground"
             : "bg-brand-yellow text-foreground hover:brightness-105 hover:scale-[1.03]",

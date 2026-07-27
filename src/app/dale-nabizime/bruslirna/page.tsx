@@ -83,7 +83,7 @@ export default function BruslirnaPage() {
         <section className="py-12 text-center">
           <Link
             href="/kontakt"
-            className="inline-flex items-center rounded-full bg-brand-yellow text-black border-2 border-black px-8 py-3 font-medium transition-colors duration-200 hover:bg-black hover:text-brand-yellow"
+            className="inline-flex items-center rounded-[10px] bg-brand-yellow text-black border-2 border-black px-8 py-3 font-medium transition-colors duration-200 hover:bg-black hover:text-brand-yellow"
           >
             Zjistit aktuální provozní dobu
           </Link>

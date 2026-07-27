@@ -111,22 +111,20 @@ export default function Footer() {
         <hr className="mt-10 border-white/10" />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-footer-muted text-xs sm:text-sm">
           <p>© {new Date().getFullYear()} Inlineškola.cz</p>
-          <p className="flex items-center gap-1.5">
-            Made by{" "}
-            <a
-              href="https://nosleephouse.cz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <img
-                src="/brand/nsh-black.svg"
-                alt="nosleephouse logo"
-                className="h-4 w-auto brightness-0 invert"
-              />
-              nosleephouse™
-            </a>
-          </p>
+          <a
+            href="https://nosleephouse.cz"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+          >
+            Made by
+            <img
+              src="/brand/nsh-black.svg"
+              alt="nosleephouse logo"
+              className="h-4 w-auto brightness-0 invert"
+            />
+            nosleephouse™
+          </a>
           <div className="flex gap-4">
             <Link href="/zasady-ochrany-osobnich-udaju" className="hover:text-white">
               Zásady ochrany osobních údajů

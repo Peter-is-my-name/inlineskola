@@ -85,11 +85,11 @@ export default function NocniJizdyPage() {
               </p>
               <div className="flex flex-wrap gap-3">
                 <a href="https://www.instagram.com/inlineskola.cz/" target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border-2 border-black bg-black text-white px-5 py-2 font-medium text-sm transition-colors duration-200 hover:bg-white hover:text-black">
+                  className="inline-flex items-center rounded-[10px] border-2 border-black bg-black text-white px-5 py-2 font-medium text-sm transition-colors duration-200 hover:bg-white hover:text-black">
                   Instagram
                 </a>
                 <a href="https://www.facebook.com/inlineskola.cz" target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border-2 border-black bg-black text-white px-5 py-2 font-medium text-sm transition-colors duration-200 hover:bg-white hover:text-black">
+                  className="inline-flex items-center rounded-[10px] border-2 border-black bg-black text-white px-5 py-2 font-medium text-sm transition-colors duration-200 hover:bg-white hover:text-black">
                   Facebook
                 </a>
               </div>
@@ -101,7 +101,7 @@ export default function NocniJizdyPage() {
         <section className="py-12 text-center">
           <Link
             href="/kontakt"
-            className="inline-flex items-center rounded-full bg-brand-yellow text-black border-2 border-black px-8 py-3 font-medium transition-colors duration-200 hover:bg-black hover:text-brand-yellow"
+            className="inline-flex items-center rounded-[10px] bg-brand-yellow text-black border-2 border-black px-8 py-3 font-medium transition-colors duration-200 hover:bg-black hover:text-brand-yellow"
           >
             Kontaktujte nás
           </Link>

@@ -113,7 +113,7 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className="inline-flex items-center justify-center rounded-pill bg-foreground text-background font-semibold px-8 py-3.5 text-base disabled:opacity-60 hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
+                className="inline-flex items-center justify-center rounded-[10px] bg-foreground text-background font-semibold px-8 py-3.5 text-base disabled:opacity-60 hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
               >
                 {status === "submitting" ? "Odesílám…" : "Odeslat"}
               </button>

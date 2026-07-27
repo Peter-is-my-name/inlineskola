@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Users, Heart, Mail } from "lucide-react";
+import { Users } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import { SportNav } from "@/components/layout/SportNav";
 import Footer from "@/components/layout/Footer";
+import TeamSection from "@/components/sections/TeamSection";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
@@ -104,6 +104,8 @@ export default function OrganizacePage() {
           </div>
         </section>
 
+        <TeamSection />
+
         {/* Právní subjekty */}
         <section className="py-4 pb-12">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-10">
@@ -118,47 +120,6 @@ export default function OrganizacePage() {
                   <p className="text-gray-600 text-sm leading-relaxed">{e.desc}</p>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Připoj se k nám */}
-        <section id="pripoj-se" className="py-12 sm:py-16 scroll-mt-24">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-10">
-            <div className="flex justify-center mb-6">
-              <SectionPill tone="yellow" icon={<Heart className="h-3.5 w-3.5" />}>
-                Kariéra
-              </SectionPill>
-            </div>
-            <h2 className="font-display font-semibold text-foreground text-2xl sm:text-3xl text-center mb-4">
-              Připoj se k nám
-            </h2>
-            <p className="text-gray-600 text-base leading-relaxed text-center max-w-2xl mx-auto mb-8">
-              Hledáme nadšené instruktory a trenéry, kteří chtějí sdílet svou lásku ke sportu
-              s dětmi i dospělými. Nabízíme flexibilní spolupráci, přátelský kolektiv a možnost
-              profesního rozvoje.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-              {[
-                { num: "01", title: "Napiš nám", text: "Pošli email s informacemi o sobě a svých sportovních zkušenostech." },
-                { num: "02", title: "Osobní setkání", text: "Pozveme tě na neformální setkání s naším týmem." },
-                { num: "03", title: "Začínáme", text: "Projdeš zaškolením a začneš pracovat s prvními svěřenci." },
-              ].map((step) => (
-                <div key={step.num} className="text-left">
-                  <div className="text-6xl font-bold text-foreground opacity-20 leading-none mb-3">{step.num}</div>
-                  <h3 className="font-bold text-foreground text-lg mb-2">{step.title}</h3>
-                  <p className="text-gray-600 text-base leading-relaxed">{step.text}</p>
-                </div>
-              ))}
-            </div>
-            <div className="text-center">
-              <Link
-                href="/kontakt"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-yellow text-black border-2 border-black px-8 py-3 font-medium transition-colors duration-200 hover:bg-black hover:text-brand-yellow"
-              >
-                <Mail className="h-4 w-4" />
-                Napsat nám
-              </Link>
             </div>
           </div>
         </section>

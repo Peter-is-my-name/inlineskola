@@ -25,7 +25,7 @@ export default function CTABanner() {
         </h2>
         <Link
           href="/vseobecne-podminky"
-          className="inline-flex items-center gap-2 mt-8 rounded-pill bg-foreground text-background font-semibold px-7 py-3.5 text-base hover:scale-[1.04] hover:brightness-110 transition-all duration-200"
+          className="inline-flex items-center gap-2 mt-8 rounded-[10px] bg-foreground text-background font-semibold px-7 py-3.5 text-base hover:scale-[1.04] hover:brightness-110 transition-all duration-200"
         >
           Více info <ArrowRight className="size-4" />
         </Link>

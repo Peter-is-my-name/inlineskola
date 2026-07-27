@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Play, MapPin, Sparkles, BookOpen } from "lucide-react";
+import { Play, MapPin, Sparkles, BookOpen, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
@@ -28,10 +29,12 @@ interface Props {
   Sport detail page (Figma node 104:56).
 
   Sections, top to bottom:
-    1. Hero  — pill + title + lead + side stickers
-    2. Video — poster image with play button + decorative line
-    3. Topics — "Co se děti na kurzu naučí?" colored chips
-    4. Locations — "Najděte kurz ve své lokalitě" tabs + course detail
+    1. Hero    — pill + title + lead + side stickers
+    2. Video   — poster image with play button + decorative line
+    3. Topics  — "Co se děti na kurzu naučí?" colored chips ("Cíle")
+    4. Offering — "Co u nás najdete" course-type pills, then
+                  "Najděte kurz ve své lokalitě" location pills for the
+                  selected course type, then course detail + registration.
 */
 export default function SportDetail({ detail }: Props) {
   return (
@@ -39,7 +42,7 @@ export default function SportDetail({ detail }: Props) {
       <SportHero detail={detail} />
       <SportVideo detail={detail} />
       <SportTopics detail={detail} />
-      <SportLocations detail={detail} />
+      <SportOffering detail={detail} />
     </>
   );
 }
@@ -125,7 +128,7 @@ function SportVideo({ detail }: Props) {
   );
 }
 
-/* ---------- Topics ---------- */
+/* ---------- Topics ("Cíle") ---------- */
 
 function SportTopics({ detail }: Props) {
   const reduce = useReducedMotion();
@@ -173,67 +176,142 @@ function SportTopics({ detail }: Props) {
   );
 }
 
-/* ---------- Locations ---------- */
+/* ---------- Offering: course type ("Nabídka") -> location ("Lokality") -> registration ---------- */
 
-function SportLocations({ detail }: Props) {
-  const [active, setActive] = useState(0);
-  const current = detail.courses[active];
+function SportOffering({ detail }: Props) {
+  const [activeService, setActiveService] = useState(0);
+  const [activeLocation, setActiveLocation] = useState(0);
   const reduce = useReducedMotion();
+
+  const service = detail.services[activeService];
+  if (!service) return null;
+
+  const hasMultipleLocations = service.entries.length > 1;
+  const current = service.entries[activeLocation] ?? service.entries[0];
+
+  function selectService(index: number) {
+    setActiveService(index);
+    setActiveLocation(0);
+  }
 
   return (
     <section className="relative pt-8 pb-24 sm:pb-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
-        <SectionPill tone="lilac" icon={<MapPin className="h-3.5 w-3.5" />}>
-          Lokality
+        {/* Step 1 — course type */}
+        <SectionPill tone="lilac" icon={<Layers className="h-3.5 w-3.5" />}>
+          Nabídka
         </SectionPill>
         <HighlightedHeading as="h2" size="section" className="mt-5">
-          Najděte kurz ve své lokalitě
+          Co u nás najdete
         </HighlightedHeading>
 
-        {/* Location pills row */}
         <div
           role="tablist"
-          aria-label="Vyberte lokalitu kurzu"
-          className="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+          aria-label="Vyberte typ kurzu"
+          className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
         >
-          {detail.courses.map((c, i) => {
-            const isActive = i === active;
+          {detail.services.map((s, i) => {
+            const isActive = i === activeService;
             return (
               <button
-                key={c.location + i}
+                key={s.label}
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setActive(i)}
+                onClick={() => selectService(i)}
                 className={cn(
-                  "inline-flex items-center justify-center rounded-pill border-[1.5px] px-5 py-2.5 text-[14px] sm:text-[15px] font-semibold leading-none transition-all duration-200 hover:-translate-y-0.5",
+                  "inline-flex items-center justify-center rounded-[10px] border-[1.5px] px-5 py-2.5 text-[14px] sm:text-[15px] font-semibold leading-none transition-all duration-200 hover:-translate-y-0.5",
                   isActive
-                    ? "bg-cta-green border-foreground text-foreground shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)]"
-                    : "bg-brand-yellow border-foreground/80 text-foreground hover:bg-brand-yellow/80",
+                    ? "bg-cat-blue border-foreground text-foreground shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)]"
+                    : "bg-white border-foreground/30 text-foreground hover:border-foreground/80",
                 )}
               >
-                {c.location}
+                {s.label}
               </button>
             );
           })}
         </div>
 
-        {/* Course detail card */}
+        {/* Step 2 — location (only when the course type has more than one) */}
+        {hasMultipleLocations && (
+          <>
+            <div className="mt-16 sm:mt-20">
+              <SectionPill tone="lilac" icon={<MapPin className="h-3.5 w-3.5" />}>
+                Lokality
+              </SectionPill>
+              <HighlightedHeading as="h2" size="section" className="mt-5">
+                Najděte kurz ve své lokalitě
+              </HighlightedHeading>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Vyberte lokalitu kurzu"
+              className="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+            >
+              {service.entries.map((c, i) => {
+                const isActive = i === activeLocation;
+                return (
+                  <button
+                    key={c.location + i}
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveLocation(i)}
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-[10px] border-[1.5px] px-5 py-2.5 text-[14px] sm:text-[15px] font-semibold leading-none transition-all duration-200 hover:-translate-y-0.5",
+                      isActive
+                        ? "bg-cta-green border-foreground text-foreground shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)]"
+                        : "bg-brand-yellow border-foreground/80 text-foreground hover:bg-brand-yellow/80",
+                    )}
+                  >
+                    {c.location}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Step 3 — course detail + registration */}
         <motion.div
-          key={active}
+          key={`${activeService}-${activeLocation}`}
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="mt-10 mx-auto max-w-3xl rounded-[24px] border-[1.5px] border-foreground/90 bg-background p-7 sm:p-9 text-left shadow-[0_18px_40px_-22px_rgba(0,0,0,0.25)]"
         >
-          <h3 className="font-display font-semibold text-foreground text-[22px] sm:text-[26px] leading-tight">
-            {current.location}
-          </h3>
-          <p className="mt-2 text-sm font-medium text-muted-foreground uppercase tracking-wide">
-            {current.schedule}
-          </p>
+          {hasMultipleLocations && (
+            <h3 className="font-display font-semibold text-foreground text-[22px] sm:text-[26px] leading-tight">
+              {current.location}
+            </h3>
+          )}
+          {current.schedule && (
+            <p className="mt-2 text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              {current.schedule}
+            </p>
+          )}
           <p className="mt-4 text-[15px] sm:text-[16px] text-muted-foreground leading-relaxed">
             {current.description}
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={current.registrationLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 rounded-[10px] border-2 border-foreground bg-cta-green px-6 py-2.5 font-medium text-sm text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.45)]"
+            >
+              Registrovat se
+              <span aria-hidden="true" className="text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </a>
+            {current.moreInfoLink && (
+              <Link
+                href={current.moreInfoLink}
+                className="inline-flex items-center gap-2 rounded-[10px] border-2 border-black bg-brand-yellow px-6 py-2.5 font-medium text-sm text-foreground transition-colors duration-200 hover:bg-foreground hover:text-brand-yellow"
+              >
+                {current.moreInfoLabel ?? "Více informací"}
+              </Link>
+            )}
+          </div>
         </motion.div>
       </div>
     </section>

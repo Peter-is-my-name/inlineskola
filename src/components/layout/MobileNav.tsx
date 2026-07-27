@@ -35,7 +35,7 @@ const ACCORDION_ITEMS: AccordionItem[] = [
       { href: "/organizace", label: "Náš tým" },
       { href: "/galerie", label: "Galerie" },
       { href: "/vseobecne-podminky", label: "Všeobecné podmínky" },
-      { href: "/organizace#pripoj-se", label: "Připoj se k nám" },
+      { href: "/pripoj-se-k-nam", label: "Připoj se k nám" },
       { href: "/kontakt", label: "Kontakt" },
       { href: "/organizace#podporuji", label: "Podporují nás tyto subjekty" },
     ],
@@ -104,7 +104,7 @@ export function MobileNav({ open, onClose, pathname }: MobileNavProps) {
               type="button"
               onClick={onClose}
               aria-label="Zavřít menu"
-              className="inline-flex size-11 items-center justify-center rounded-pill bg-brand-yellow text-foreground"
+              className="inline-flex size-11 items-center justify-center rounded-[10px] bg-brand-yellow text-foreground"
             >
               <X className="size-5" strokeWidth={2.5} />
             </button>

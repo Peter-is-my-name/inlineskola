@@ -107,11 +107,10 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
                   <span className="text-sm font-semibold">{p.platform}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/brand/mac-icon.jpg"
+                    src="/brand/mac-icon.png"
                     alt=""
                     aria-hidden
                     className="absolute bottom-3 right-3 w-9 h-9 object-contain"
-                    style={{ mixBlendMode: "multiply" }}
                   />
                 </a>
               )}
@@ -123,7 +122,7 @@ export default function GalleryStrip({ hideMoreLink = false }: GalleryStripProps
           <div className="mt-12 flex justify-center">
             <Link
               href="/galerie"
-              className="inline-flex items-center justify-center gap-2 rounded-pill bg-foreground text-background font-semibold px-8 py-3.5 text-[15px] hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
+              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-foreground text-background font-semibold px-8 py-3.5 text-[15px] hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
             >
               Další fotografie
             </Link>
