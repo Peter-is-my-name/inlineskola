@@ -78,7 +78,7 @@ export function UvodnyBlok({
           htmlFor="pill_label"
           required
           error={stav.chyby?.pill_label}
-          hint="Krátké slovo ve žlutém rámečku, např. „Bruslení“."
+          hint="Krátké slovo v barevném štítku nad nadpisem, např. „Kroužky“."
         >
           <Input
             id="pill_label"
@@ -95,6 +95,7 @@ export function UvodnyBlok({
           htmlFor="title"
           required
           error={stav.chyby?.title}
+          hint="Velký nadpis, který návštěvník uvidí jako první."
         >
           <Input
             id="title"

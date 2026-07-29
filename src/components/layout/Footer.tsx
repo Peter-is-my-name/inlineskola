@@ -1,9 +1,21 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Facebook, Instagram } from "lucide-react";
+import { Facebook, Instagram, Youtube, Images } from "lucide-react";
 import { Logo } from "@/components/illustrations/Logo";
 import { getSportNavRows } from "@/lib/content/sports";
 import { getContact, getSocials, getLegalEntities } from "@/lib/content/settings";
+
+/*
+  Sítě, které umí patička zobrazit. Musí odpovídat polím v administraci
+  (Nastavení → Sociální sítě) — jinak by správce vyplňoval odkaz, který
+  se nikde neobjeví.
+*/
+const SITE = [
+  { kluc: "facebook", popis: "Inlineškola na Facebooku", ikona: Facebook },
+  { kluc: "instagram", popis: "Inlineškola na Instagramu", ikona: Instagram },
+  { kluc: "youtube", popis: "Inlineškola na YouTube", ikona: Youtube },
+  { kluc: "rajce", popis: "Fotogalerie na Rajčeti", ikona: Images },
+] as const;
 
 /*
   Aktuálny rok do copyrightu.
@@ -107,27 +119,26 @@ export default async function Footer() {
           </a>
           <div className="flex items-center gap-5">
           <p className="font-display font-semibold text-white text-lg sm:text-xl">
-            Sledujte nás na instragramu a našem facebooku!
+            Sledujte nás na sociálních sítích!
           </p>
+          {/*
+            Ikony vznikají z nastavení, ne natvrdo. Když správce odkaz
+            v administraci smaže, ikona zmizí — a nezůstane odkaz, který
+            vede nikam.
+          */}
           <div className="flex items-center gap-3">
-            <a
-              href={socials.facebook ?? "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Inlineškola na Facebooku"
-              className="inline-flex size-14 items-center justify-center rounded-tile bg-brand-yellow text-foreground hover:scale-105 transition-transform"
-            >
-              <Facebook className="size-6" fill="currentColor" />
-            </a>
-            <a
-              href={socials.instagram ?? "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Inlineškola na Instagramu"
-              className="inline-flex size-14 items-center justify-center rounded-tile bg-brand-yellow text-foreground hover:scale-105 transition-transform"
-            >
-              <Instagram className="size-6" />
-            </a>
+            {SITE.filter((s) => socials[s.kluc]).map((s) => (
+              <a
+                key={s.kluc}
+                href={socials[s.kluc]}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.popis}
+                className="inline-flex size-14 items-center justify-center rounded-tile bg-brand-yellow text-foreground hover:scale-105 transition-transform"
+              >
+                <s.ikona className="size-6" />
+              </a>
+            ))}
           </div>
           </div>
         </div>

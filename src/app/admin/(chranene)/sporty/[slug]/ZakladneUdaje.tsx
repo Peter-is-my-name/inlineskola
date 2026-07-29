@@ -31,7 +31,7 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
           htmlFor="label"
           required
           error={stav.chyby?.label}
-          hint="Zobrazuje se v menu a v nadpisech."
+          hint="Celý název. Použije se v patičce webu a v seznamech sportů."
         >
           <Input
             id="label"
@@ -47,7 +47,7 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
           label="Krátký název"
           htmlFor="strip_label"
           error={stav.chyby?.strip_label}
-          hint="Použije se na dlaždicích, kde se dlouhý název nevejde."
+          hint="Tohle je to, co uvidíte na dlaždicích nahoře a v menu. Když ho smažete, použije se celý název."
         >
           <Input
             id="strip_label"
