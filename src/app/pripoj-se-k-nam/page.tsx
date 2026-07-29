@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Připoj se k nám | Inlineškola.cz",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "Hledáme nové instruktory pro letní příměstské tábory — inline bruslení, cyklistiku, kanoistiku, paddleboardy a freestyle koloběžky. Přidej se k našemu týmu.",
 };
 
+/* Zálohy — použijú sa, len ak text v databáze chýba. */
 const OFFERS = [
   "Práci v přátelském kolektivu",
   "Školení didaktiky sportu a sportovních her",
@@ -57,7 +59,16 @@ const STEPS = [
   },
 ];
 
-export default function PripojSeKNamPage() {
+export default async function PripojSeKNamPage() {
+  const t = await getTextyStranky("pripoj-se-k-nam");
+  const offers = t.zoznam("offers", OFFERS);
+  const expectations = t.zoznam("expectations", EXPECTATIONS);
+  const steps = STEPS.map((s, i) => ({
+    ...s,
+    title: t.text(`step${i + 1}_title`, s.title),
+    text: t.text(`step${i + 1}_text`, "") || s.text,
+  }));
+
   return (
     <>
       <Navbar />
@@ -68,16 +79,16 @@ export default function PripojSeKNamPage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="yellow" icon={<Heart className="h-3.5 w-3.5" />}>
-              Kariéra
+              {t.text("pill", "Kariéra")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Připoj se k nám
+              {t.text("heading", "Připoj se k nám")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Do našeho týmu hledáme nové instruktory pro letní příměstské tábory. Užíváš si
-              práci spojenou se sportem, zábavou a prima lidmi? Přes léto pořádáme desítky
-              táborů se zaměřením na inline bruslení, cyklistiku, kanoistiku, paddleboardy
-              a freestyle koloběžky — přidej se k nám.
+              {t.text(
+                "lead",
+                "Do našeho týmu hledáme nové instruktory pro letní příměstské tábory. Užíváš si práci spojenou se sportem, zábavou a prima lidmi? Přes léto pořádáme desítky táborů se zaměřením na inline bruslení, cyklistiku, kanoistiku, paddleboardy a freestyle koloběžky — přidej se k nám.",
+              )}
             </SectionLead>
           </div>
         </section>
@@ -100,10 +111,10 @@ export default function PripojSeKNamPage() {
               <div className="order-1 lg:order-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-gray-200 bg-white p-6">
                   <h2 className="font-display font-semibold text-foreground text-xl mb-4">
-                    Co nabízíme
+                    {t.text("offers_heading", "Co nabízíme")}
                   </h2>
                   <ul className="space-y-2.5">
-                    {OFFERS.map((item) => (
+                    {offers.map((item) => (
                       <li key={item} className="flex items-start gap-2.5 text-[15px] text-gray-600 leading-relaxed">
                         <Check className="h-4 w-4 mt-0.5 shrink-0 text-cta-green" />
                         {item}
@@ -113,10 +124,10 @@ export default function PripojSeKNamPage() {
                 </div>
                 <div className="rounded-2xl border border-gray-200 bg-white p-6">
                   <h2 className="font-display font-semibold text-foreground text-xl mb-4">
-                    Co očekáváme
+                    {t.text("expectations_heading", "Co očekáváme")}
                   </h2>
                   <ul className="space-y-2.5">
-                    {EXPECTATIONS.map((item) => (
+                    {expectations.map((item) => (
                       <li key={item} className="flex items-start gap-2.5 text-[15px] text-gray-600 leading-relaxed">
                         <Users className="h-4 w-4 mt-0.5 shrink-0 text-foreground/60" />
                         {item}
@@ -133,10 +144,10 @@ export default function PripojSeKNamPage() {
         <section className="py-12 sm:py-16">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-10">
             <h2 className="font-display font-semibold text-foreground text-2xl sm:text-3xl text-center mb-10">
-              Jak to probíhá
+              {t.text("steps_heading", "Jak to probíhá")}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-              {STEPS.map((step) => (
+              {steps.map((step) => (
                 <div key={step.num} className="text-left">
                   <div className="text-6xl font-bold text-foreground opacity-20 leading-none mb-3">
                     {step.num}

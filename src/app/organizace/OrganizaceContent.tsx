@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { staggerContainer, staggerItem, fadeUp, viewportOptions } from "@/lib/animations";
+import { staggerContainer, staggerItem, viewportOptions } from "@/lib/animations";
 
 const teamMembers = [
   { name: "Jan Novák", role: "Hlavní instruktor inline bruslení", emoji: "🛼" },

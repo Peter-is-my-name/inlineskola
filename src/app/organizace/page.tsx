@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import { SportNav } from "@/components/layout/SportNav";
 import Footer from "@/components/layout/Footer";
 import TeamSection from "@/components/sections/TeamSection";
+import { getLegalEntities, getSupporters } from "@/lib/content/settings";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
@@ -20,29 +21,12 @@ const VALUES = [
   { emoji: "🌍", title: "Praha a okolí", text: "Působíme na desítkách míst v Praze a okolí, aby byl sport dostupný co největšímu počtu lidí." },
 ];
 
-const ENTITIES = [
-  {
-    name: "Sportfun Camp s.r.o.",
-    ic: "04966881",
-    address: "Ostravská 623, Praha 18",
-    desc: "Provozovatel komerčních sportovních kurzů, táborů a akcí.",
-  },
-  {
-    name: "Sportškola z.s.",
-    ic: "07136323",
-    address: "Štúrova 1755, Praha 4",
-    desc: "Spolek zaměřený na výuku sportu a rozvoj mládežnického sportu.",
-  },
-];
+export default async function OrganizacePage() {
+  const [ENTITIES, SUPPORTERS] = await Promise.all([
+    getLegalEntities(),
+    getSupporters(),
+  ]);
 
-const SUPPORTERS = [
-  { name: "Magistrát hl. m. Prahy", desc: "Podpora sportovních aktivit pro mládež" },
-  { name: "Ministerstvo školství, mládeže a tělovýchovy", desc: "Grantová podpora sportovních programů" },
-  { name: "Městské části Prahy", desc: "Spolupráce na komunitním sportu v Praze" },
-  { name: "Czech Inline", desc: "Národní svaz inline bruslení" },
-];
-
-export default function OrganizacePage() {
   return (
     <>
       <Navbar />
@@ -117,7 +101,7 @@ export default function OrganizacePage() {
                 <div key={e.name} className="rounded-2xl border border-gray-200 bg-white p-6">
                   <h3 className="font-semibold text-foreground text-lg mb-1">{e.name}</h3>
                   <p className="text-sm text-gray-500 mb-3">IČ: {e.ic} &nbsp;·&nbsp; {e.address}</p>
-                  <p className="text-gray-600 text-sm leading-relaxed">{e.desc}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed">{e.description}</p>
                 </div>
               ))}
             </div>
@@ -138,7 +122,7 @@ export default function OrganizacePage() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground text-sm mb-1">{s.name}</h3>
-                    <p className="text-gray-500 text-sm">{s.desc}</p>
+                    <p className="text-gray-500 text-sm">{s.description}</p>
                   </div>
                 </div>
               ))}

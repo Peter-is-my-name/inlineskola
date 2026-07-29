@@ -4,21 +4,27 @@ import Navbar from "@/components/layout/Navbar";
 import { SportNav } from "@/components/layout/SportNav";
 import Footer from "@/components/layout/Footer";
 import GalleryAlbums from "@/components/sections/GalleryAlbums";
-import { RAJCE_PROFILE_URL } from "@/data/gallery";
+import { getGalleryCategories } from "@/lib/content/gallery";
+import { getSocials } from "@/lib/content/settings";
 
 export const metadata: Metadata = {
   title: "Fotogalerie | Inlineškola.cz",
   description: "Fotogalerie z kurzů, táborů a sportovních akcí Inlineškola.cz.",
 };
 
-export default function GaleriePage() {
+export default async function GaleriePage() {
+  const [categories, socials] = await Promise.all([
+    getGalleryCategories(),
+    getSocials(),
+  ]);
+
   return (
     <>
       <Navbar />
       <main className="pt-[72px] lg:pt-[80px]">
         <SportNav />
 
-        <GalleryAlbums />
+        <GalleryAlbums categories={categories} />
 
         {/* Full archive + social CTA */}
         <section className="py-4 pb-20">
@@ -33,7 +39,7 @@ export default function GaleriePage() {
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <a
-                  href={RAJCE_PROFILE_URL}
+                  href={socials.rajce ?? "https://inlineskola.rajce.idnes.cz/"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-[10px] border-2 border-black bg-foreground text-background px-6 py-2.5 font-medium transition-colors duration-200 hover:bg-white hover:text-foreground"
@@ -41,7 +47,7 @@ export default function GaleriePage() {
                   Všechna alba na Rajčeti <ArrowRight className="size-4" />
                 </a>
                 <a
-                  href="https://www.instagram.com/inlineskola.cz/"
+                  href={socials.instagram ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center rounded-[10px] border-2 border-black bg-black text-white px-6 py-2.5 font-medium transition-colors duration-200 hover:bg-white hover:text-black"
@@ -49,7 +55,7 @@ export default function GaleriePage() {
                   Instagram @inlineskola.cz
                 </a>
                 <a
-                  href="https://www.facebook.com/inlineskola.cz"
+                  href={socials.facebook ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center rounded-[10px] border-2 border-black bg-black text-white px-6 py-2.5 font-medium transition-colors duration-200 hover:bg-white hover:text-black"

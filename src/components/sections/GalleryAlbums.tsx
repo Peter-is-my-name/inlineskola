@@ -8,25 +8,32 @@ import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
-import { GALLERY_CATEGORIES, type GalleryAlbum } from "@/data/gallery";
+import type { GalleryAlbum, GalleryCategory } from "@/lib/content/types";
 
 /*
   Category ("zaměření") pill row -> grid of real album cards, each
   linking out to the client's Rajče album. Replaces the old site's plain
   HTML album table with the same drill-down visual language used on the
   sport and tábory pages.
+
+  Dáta prichádzajú z databázy cez server komponent — tento komponent je
+  klientský (interaktívne filtrovanie), takže ich dostáva ako prop.
 */
-export default function GalleryAlbums() {
+export default function GalleryAlbums({
+  categories,
+}: {
+  categories: GalleryCategory[];
+}) {
   const [active, setActive] = useState<string | "all">("all");
   const reduce = useReducedMotion();
 
   const albums: (GalleryAlbum & { categoryLabel: string; icon: string })[] =
     active === "all"
-      ? GALLERY_CATEGORIES.flatMap((c) =>
+      ? categories.flatMap((c) =>
           c.albums.map((a) => ({ ...a, categoryLabel: c.label, icon: c.icon })),
         )
       : (() => {
-          const cat = GALLERY_CATEGORIES.find((c) => c.key === active);
+          const cat = categories.find((c) => c.key === active);
           return cat ? cat.albums.map((a) => ({ ...a, categoryLabel: cat.label, icon: cat.icon })) : [];
         })();
 
@@ -63,7 +70,7 @@ export default function GalleryAlbums() {
           >
             Vše
           </button>
-          {GALLERY_CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isActive = active === cat.key;
             return (
               <button

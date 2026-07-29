@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Jednodenní akce | Inlineškola.cz",
@@ -36,7 +37,9 @@ const CARDS = [
   },
 ];
 
-export default function JednodenníAkcePage() {
+export default async function JednodenníAkcePage() {
+  const t = await getTextyStranky("jednodenni-akce");
+
   return (
     <>
       <Navbar />
@@ -47,14 +50,16 @@ export default function JednodenníAkcePage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<Zap className="h-3.5 w-3.5" />}>
-              Akce
+              {t.text("pill", "Akce")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Jednodenní akce
+              {t.text("heading", "Jednodenní akce")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Intenzivní jednodenní akce pro začátečníky i pokročilé.
-              Skvělý způsob jak vyzkoušet nový sport nebo zdokonalit svou techniku.
+              {t.text(
+                "lead",
+                "Intenzivní jednodenní akce pro začátečníky i pokročilé. Skvělý způsob jak vyzkoušet nový sport nebo zdokonalit svou techniku.",
+              )}
             </SectionLead>
           </div>
         </section>

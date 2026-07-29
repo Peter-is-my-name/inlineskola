@@ -1,7 +1,24 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Facebook, Instagram } from "lucide-react";
 import { Logo } from "@/components/illustrations/Logo";
-import { SPORT_NAV_ROWS } from "@/data/sport-nav";
+import { getSportNavRows } from "@/lib/content/sports";
+import { getContact, getSocials, getLegalEntities } from "@/lib/content/settings";
+
+/*
+  Aktuálny rok do copyrightu.
+
+  Musí byť Cache Component. Pri zapnutých Cache Components Next.js zakazuje
+  čítať aktuálny čas priamo v Server Component — inak by sa rok zapiekol do
+  statického HTML pri builde a 1. januára by web ukazoval starý rok, kým by
+  ho niekto znovu nenasadil. `cacheLife('days')` zabezpečí, že sa obnoví
+  najneskôr do dňa.
+*/
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
 
 const SITEMAP = [
   { href: "/organizace", label: "Organizace" },
@@ -13,12 +30,22 @@ const SITEMAP = [
   { href: "/eshop", label: "Eshop" },
 ];
 
-const SPORTY = SPORT_NAV_ROWS.map((s) => ({
-  href: `/sporty/${s.slug}`,
-  label: s.label,
-}));
+export default async function Footer() {
+  const [sportRows, contact, socials, entities] = await Promise.all([
+    getSportNavRows(),
+    getContact(),
+    getSocials(),
+    getLegalEntities(),
+  ]);
 
-export default function Footer() {
+  const SPORTY = sportRows.map((s) => ({
+    href: `/sporty/${s.slug}`,
+    label: s.label,
+  }));
+
+  /** "+420 724 929 269" → "724 92 92 69" pre zobrazenie */
+  const displayPhone = (raw: string) => raw.replace(/^\+420\s*/, "");
+
   return (
     <footer className="px-4 sm:px-6 lg:px-10 pb-10">
       <div className="mx-auto max-w-[1440px] rounded-banner bg-footer-bg text-footer-fg px-6 py-12 sm:px-10 sm:py-16 lg:px-16 lg:py-20">
@@ -39,16 +66,13 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <h4 className="font-display font-semibold text-white text-base mb-3">Společnost</h4>
             <div className="space-y-3 text-footer-muted text-base leading-snug">
-              <div>
-                <p>Sportfun Camp s.r.o.</p>
-                <p>IČ: 04966881</p>
-                <p>Ostravská 623, Praha 18</p>
-              </div>
-              <div>
-                <p>Sportškola z.s.</p>
-                <p>IČ: 07136323</p>
-                <p>Štúrova 1755, Praha 4</p>
-              </div>
+              {entities.map((e) => (
+                <div key={e.ic}>
+                  <p>{e.name}</p>
+                  <p>IČ: {e.ic}</p>
+                  <p>{e.address}</p>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -56,30 +80,30 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-white text-base mb-3">Kontakt</h4>
             <ul className="space-y-1 text-footer-muted text-base">
               <li>
-                <a href="mailto:info@inlineskola.cz" className="hover:text-white transition-colors">
-                  info@inlineskola.cz
+                <a href={`mailto:${contact.email}`} className="hover:text-white transition-colors">
+                  {contact.email}
                 </a>
               </li>
-              <li>
-                <a href="tel:+420724929269" className="hover:text-white transition-colors">
-                  724 92 92 69
-                </a>
-              </li>
-              <li>
-                <a href="tel:+420775552557" className="hover:text-white transition-colors">
-                  775 55 25 57
-                </a>
-              </li>
+              {contact.phones.map((phone) => (
+                <li key={phone}>
+                  <a
+                    href={`tel:${phone.replace(/\s/g, "")}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {displayPhone(phone)}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <a
-            href="mailto:info@inlineskola.cz"
+            href={`mailto:${contact.email}`}
             className="text-footer-muted text-lg hover:text-white transition-colors"
           >
-            info@inlineskola.cz
+            {contact.email}
           </a>
           <div className="flex items-center gap-5">
           <p className="font-display font-semibold text-white text-lg sm:text-xl">
@@ -87,7 +111,7 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3">
             <a
-              href="https://www.facebook.com/inlineskola.cz/"
+              href={socials.facebook ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Inlineškola na Facebooku"
@@ -96,7 +120,7 @@ export default function Footer() {
               <Facebook className="size-6" fill="currentColor" />
             </a>
             <a
-              href="https://www.instagram.com/inlineskola.cz/"
+              href={socials.instagram ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Inlineškola na Instagramu"
@@ -110,7 +134,7 @@ export default function Footer() {
 
         <hr className="mt-10 border-white/10" />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-footer-muted text-xs sm:text-sm">
-          <p>© {new Date().getFullYear()} Inlineškola.cz</p>
+          <p>© <CopyrightYear /> Inlineškola.cz</p>
           <a
             href="https://nosleephouse.cz"
             target="_blank"
@@ -118,6 +142,11 @@ export default function Footer() {
             className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
           >
             Made by
+            {/*
+              Malé SVG s CSS filtrem (brightness-0 invert) pro bílou verzi
+              při hoveru — next/image by tu jen přidal režii bez užitku.
+            */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/nsh-black.svg"
               alt="nosleephouse logo"

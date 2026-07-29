@@ -6,19 +6,26 @@ import { Layers, MapPin, Tag, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
-import { TABORY_CATEGORIES } from "@/data/tabory";
+import type { CampCategory } from "@/lib/content/types";
 
 /*
   Category ("Zaměření") -> location ("Lokalita") drill-down, matching the
   pattern used on /sporty/[slug]. Every location has a real registration
   link (shared Fillout form used across the client's live site).
+
+  Kategórie prichádzajú z databázy cez server komponent — tento komponent
+  je klientský (interaktívny výber), takže ich dostáva ako prop.
 */
-export default function TaboryOffering() {
+export default function TaboryOffering({
+  categories,
+}: {
+  categories: CampCategory[];
+}) {
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeLocation, setActiveLocation] = useState(0);
   const reduce = useReducedMotion();
 
-  const category = TABORY_CATEGORIES[activeCategory];
+  const category = categories[activeCategory];
   const current = category.locations[activeLocation] ?? category.locations[0];
 
   function selectCategory(index: number) {
@@ -42,7 +49,7 @@ export default function TaboryOffering() {
           aria-label="Vyberte zaměření tábora"
           className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
         >
-          {TABORY_CATEGORIES.map((c, i) => {
+          {categories.map((c, i) => {
             const isActive = i === activeCategory;
             return (
               <button

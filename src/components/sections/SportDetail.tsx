@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
-import type { SportDetail, TopicTone } from "@/data/sports-detail";
+import type { SportDetail, TopicTone } from "@/lib/content/types";
 
 const TONE_CHIP: Record<TopicTone, string> = {
   yellow: "bg-brand-yellow text-foreground border-foreground",

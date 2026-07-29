@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Eshop | Inlineškola.cz",
@@ -20,7 +21,9 @@ const CATEGORIES = [
   { emoji: "🛴", title: "Koloběžky", text: "Freestyle koloběžky pro triky i pro každodenní jízdu po Praze." },
 ];
 
-export default function EshopPage() {
+export default async function EshopPage() {
+  const t = await getTextyStranky("eshop");
+
   return (
     <>
       <Navbar />
@@ -31,14 +34,16 @@ export default function EshopPage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<ShoppingBag className="h-3.5 w-3.5" />}>
-              Eshop
+              {t.text("pill", "Eshop")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Eshop
+              {t.text("heading", "Eshop")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Brzy spouštíme vlastní eshop s výbavou pro bruslení a další sporty.
-              Zatím nás kontaktujte přímo — rádi poradíme s výběrem vybavení.
+              {t.text(
+                "lead",
+                "Brzy spouštíme vlastní eshop s výbavou pro bruslení a další sporty. Zatím nás kontaktujte přímo — rádi poradíme s výběrem vybavení.",
+              )}
             </SectionLead>
           </div>
         </section>

@@ -6,11 +6,11 @@ import Footer from "@/components/layout/Footer";
 import GalleryStrip from "@/components/sections/GalleryStrip";
 import CTABanner from "@/components/sections/CTABanner";
 import SportDetail from "@/components/sections/SportDetail";
-import { SPORT_NAV_ROWS } from "@/data/sport-nav";
-import { getSportDetail } from "@/data/sports-detail";
+import { getSportDetail, getSportNavRows } from "@/lib/content/sports";
 
-export function generateStaticParams() {
-  return SPORT_NAV_ROWS.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  const rows = await getSportNavRows();
+  return rows.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -19,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const detail = getSportDetail(slug);
+  const detail = await getSportDetail(slug);
   if (!detail) return { title: "Sport | Inlineškola.cz" };
   return {
     title: `${detail.title} | Inlineškola.cz`,
@@ -33,7 +33,7 @@ export default async function SportLandingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const detail = getSportDetail(slug);
+  const detail = await getSportDetail(slug);
   if (!detail) notFound();
 
   return (

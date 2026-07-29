@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Phone, Mail } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
@@ -11,8 +11,13 @@ import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
   Three contact cards (Kam volat a psát? / Sportfun Camp / Sportškola)
   with playful sticker-style illustration overlays on the corners.
 */
-export default function KontaktHero() {
-  const reduce = useReducedMotion();
+export default function KontaktHero({
+  pill,
+  heading,
+}: {
+  pill: string;
+  heading: string;
+}) {
 
   return (
     <section className="relative pt-10 sm:pt-16 pb-16 sm:pb-24 overflow-hidden">
@@ -30,10 +35,10 @@ export default function KontaktHero() {
         {/* Pill + heading */}
         <header className="text-center max-w-4xl mx-auto">
           <SectionPill tone="lilac" icon={<Phone className="h-3.5 w-3.5" />}>
-            Kontakty
+            {pill}
           </SectionPill>
           <HighlightedHeading as="h1" size="section" className="mt-6">
-            Máte dotazy? Stačí nám napsat nebo zavolat
+            {heading}
           </HighlightedHeading>
         </header>
 

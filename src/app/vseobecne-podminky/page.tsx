@@ -5,6 +5,7 @@ import { SportNav } from "@/components/layout/SportNav";
 import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Všeobecné podmínky | Inlineškola.cz",
@@ -80,7 +81,9 @@ const SECTIONS = [
   },
 ];
 
-export default function VseobecnePodminkyPage() {
+export default async function VseobecnePodminkyPage() {
+  const t = await getTextyStranky("vseobecne-podminky");
+
   return (
     <>
       <Navbar />
@@ -91,10 +94,10 @@ export default function VseobecnePodminkyPage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<FileText className="h-3.5 w-3.5" />}>
-              Právní dokumenty
+              {t.text("pill", "Právní dokumenty")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Všeobecné podmínky
+              {t.text("heading", "Všeobecné podmínky")}
             </HighlightedHeading>
             <p className="mt-4 text-sm text-gray-500 text-center">
               Platné od 1. 1. 2024 &nbsp;·&nbsp; Sportfun Camp s.r.o. &amp; Sportškola z.s.

@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Kroužky pro děti | Inlineškola.cz",
@@ -36,7 +37,9 @@ const CARDS = [
   },
 ];
 
-export default function KrouzkyProDetiPage() {
+export default async function KrouzkyProDetiPage() {
+  const t = await getTextyStranky("krouzky-pro-deti");
+
   return (
     <>
       <Navbar />
@@ -47,14 +50,16 @@ export default function KrouzkyProDetiPage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<BookOpen className="h-3.5 w-3.5" />}>
-              Kroužky
+              {t.text("pill", "Kroužky")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Kroužky pro děti
+              {t.text("heading", "Kroužky pro děti")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Pravidelné kroužky inline bruslení, koloběžek a dalších sportů pro děti od 5 let.
-              Učíme zábavnou a hravou formou pod dohledem zkušených instruktorů.
+              {t.text(
+                "lead",
+                "Pravidelné kroužky inline bruslení, koloběžek a dalších sportů pro děti od 5 let. Učíme zábavnou a hravou formou pod dohledem zkušených instruktorů.",
+              )}
             </SectionLead>
           </div>
         </section>

@@ -1,34 +1,45 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
+import { odesliKontakt, type StavKontaktu } from "@/app/actions/kontakt";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 
 
 interface ContactFormSectionProps {
   /** Hide the heading + intro when embedded inside /kontakt page that already shows them. */
   compact?: boolean;
+  /*
+    Texty přicházejí zvenčí, protože tahle sekce je klientská (animace) a
+    načíst si je z databáze sama nemůže. Výchozí hodnoty odpovídají tomu,
+    co bylo v komponentě napevno.
+  */
+  formHeading?: string;
+  formNote?: string;
+  /** Odkud zpráva přišla — pomůže rozlišit poptávky z úvodní stránky. */
+  zdroj?: string;
 }
 
-export default function ContactFormSection({ compact = false }: ContactFormSectionProps) {
+export default function ContactFormSection({
+  compact = false,
+  formHeading = "Máte dotazy? Kontaktujte nás!",
+  formNote = "Chcete se dozvědět více o našich službách? Kontaktujte nás a zjistěte, jak vám naše služby mohou pomoci.",
+  zdroj = "/kontakt",
+}: ContactFormSectionProps) {
   const reduce = useReducedMotion();
-  const [status, setStatus] = useState<"idle" | "submitting" | "ok" | "err">("idle");
+  const [stav, formAction, odesila] = useActionState<StavKontaktu, FormData>(
+    odesliKontakt,
+    {},
+  );
+  const formular = useRef<HTMLFormElement>(null);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setStatus("submitting");
-    try {
-      // Placeholder for server action. Replace with your real handler.
-      await new Promise((r) => setTimeout(r, 600));
-      setStatus("ok");
-      (e.target as HTMLFormElement).reset();
-    } catch {
-      setStatus("err");
-    }
-  }
+  // Po úspěšném odeslání vyprázdnit pole — jinak to vypadá, že se nic nestalo
+  useEffect(() => {
+    if (stav.ok) formular.current?.reset();
+  }, [stav.ok]);
 
   return (
     <section
@@ -68,11 +79,10 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
 
           <div className="relative">
             <h3 className="font-display font-semibold text-[28px] sm:text-[34px] tracking-tight text-foreground max-w-md leading-[1.1]">
-              Máte dotazy? Kontaktujte nás!
+              {formHeading}
             </h3>
             <p className="mt-4 max-w-md text-[15px] text-foreground/75 leading-relaxed">
-              Chcete se dozvědět více o našich službách? Kontaktujte nás a zjistěte,
-              jak vám naše služby mohou pomoci.
+              {formNote}
             </p>
 
             <ul className="mt-6 space-y-1 text-sm text-foreground/80">
@@ -81,11 +91,32 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
             </ul>
           </div>
 
-          <form onSubmit={onSubmit} className="relative grid grid-cols-2 gap-3 sm:gap-4 mt-8 lg:mt-0">
-            <Field id="jmeno" label="Jméno" required />
-            <Field id="prijmeni" label="Příjmení" required />
-            <Field id="email" label="Email" type="email" required />
-            <Field id="telefon" label="Telefon" type="tel" />
+          <form
+            ref={formular}
+            action={formAction}
+            className="relative grid grid-cols-2 gap-3 sm:gap-4 mt-8 lg:mt-0"
+          >
+            <input type="hidden" name="zdroj" value={zdroj} />
+            <Field id="jmeno" label="Jméno" required chyba={stav.chyby?.jmeno} />
+            <Field
+              id="prijmeni"
+              label="Příjmení"
+              required
+              chyba={stav.chyby?.prijmeni}
+            />
+            <Field
+              id="email"
+              label="Email"
+              type="email"
+              required
+              chyba={stav.chyby?.email}
+            />
+            <Field
+              id="telefon"
+              label="Telefon"
+              type="tel"
+              chyba={stav.chyby?.telefon}
+            />
             <div className="col-span-2">
               <label htmlFor="zprava" className="sr-only">Zpráva</label>
               <textarea
@@ -94,8 +125,15 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
                 rows={5}
                 required
                 placeholder="Zpráva"
+                aria-invalid={stav.chyby?.zprava ? true : undefined}
+                aria-describedby={stav.chyby?.zprava ? "zprava-chyba" : undefined}
                 className="w-full rounded-[18px] bg-background px-4 py-3 text-foreground placeholder:text-foreground/55 outline-none ring-1 ring-foreground/15 focus:ring-2 focus:ring-brand-yellow"
               />
+              {stav.chyby?.zprava && (
+                <p id="zprava-chyba" className="mt-1.5 text-xs font-medium text-cat-pink">
+                  {stav.chyby.zprava}
+                </p>
+              )}
             </div>
             <div className="col-span-2 flex items-center gap-2 text-xs text-foreground/70">
               <input
@@ -106,23 +144,37 @@ export default function ContactFormSection({ compact = false }: ContactFormSecti
                 className="size-4 accent-brand-yellow"
               />
               <label htmlFor="souhlas">
-                Souhlasím se zpracováním osobních údajů.
+                Souhlasím se{" "}
+                <a
+                  href="/zasady-ochrany-osobnich-udaju"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  zpracováním osobních údajů
+                </a>
+                .
               </label>
             </div>
+            {stav.chyby?.souhlas && (
+              <p className="col-span-2 -mt-1 text-xs font-medium text-cat-pink">
+                {stav.chyby.souhlas}
+              </p>
+            )}
             <div className="col-span-2 flex items-center justify-between gap-4 mt-2">
               <button
                 type="submit"
-                disabled={status === "submitting"}
+                disabled={odesila}
                 className="inline-flex items-center justify-center rounded-[10px] bg-foreground text-background font-semibold px-8 py-3.5 text-base disabled:opacity-60 hover:scale-[1.03] hover:brightness-110 transition-all duration-200"
               >
-                {status === "submitting" ? "Odesílám…" : "Odeslat"}
+                {odesila ? "Odesílám…" : "Odeslat"}
               </button>
               <span aria-live="polite" className="text-sm">
-                {status === "ok" && (
-                  <span className="text-cat-mint font-semibold">Zpráva odeslána, brzy se ozveme.</span>
+                {stav.ok && (
+                  <span className="font-semibold text-cta-green-dark">
+                    Zpráva odeslána, brzy se ozveme.
+                  </span>
                 )}
-                {status === "err" && (
-                  <span className="text-cat-pink font-semibold">Něco se pokazilo, zkuste to znovu.</span>
+                {stav.error && (
+                  <span className="font-semibold text-cat-pink">{stav.error}</span>
                 )}
               </span>
             </div>
@@ -149,11 +201,13 @@ function Field({
   label,
   type = "text",
   required,
+  chyba,
 }: {
   id: string;
   label: string;
   type?: string;
   required?: boolean;
+  chyba?: string;
 }) {
   return (
     <div className="col-span-2 sm:col-span-1">
@@ -164,8 +218,17 @@ function Field({
         type={type}
         required={required}
         placeholder={label}
-        className="w-full rounded-pill bg-background px-5 py-3 text-foreground placeholder:text-foreground/55 outline-none ring-1 ring-foreground/15 focus:ring-2 focus:ring-brand-yellow"
+        aria-invalid={chyba ? true : undefined}
+        aria-describedby={chyba ? `${id}-chyba` : undefined}
+        className={`w-full rounded-pill bg-background px-5 py-3 text-foreground placeholder:text-foreground/55 outline-none ring-1 focus:ring-2 focus:ring-brand-yellow ${
+          chyba ? "ring-cat-pink" : "ring-foreground/15"
+        }`}
       />
+      {chyba && (
+        <p id={`${id}-chyba`} className="mt-1.5 text-xs font-medium text-cat-pink">
+          {chyba}
+        </p>
+      )}
     </div>
   );
 }

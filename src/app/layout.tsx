@@ -34,12 +34,12 @@ export const metadata: Metadata = {
     "Inlineškola",
   ],
   metadataBase: new URL("https://inlineskola.cz"),
+  /*
+    Web je jen česky. Odkaz na /en by sliboval jazykovou verzi, která
+    neexistuje — vyhledávače by na ni narazily a hlásily chybu.
+  */
   alternates: {
     canonical: "/",
-    languages: {
-      "cs-CZ": "/",
-      en: "/en",
-    },
   },
   openGraph: {
     title: "Inlineškola.cz – Sportujte s námi pro radost",

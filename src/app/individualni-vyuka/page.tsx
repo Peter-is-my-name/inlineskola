@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Individuální výuka | Inlineškola.cz",
@@ -31,7 +32,9 @@ const STEPS = [
   },
 ];
 
-export default function IndividualniVyukaPage() {
+export default async function IndividualniVyukaPage() {
+  const t = await getTextyStranky("individualni-vyuka");
+
   return (
     <>
       <Navbar />
@@ -42,14 +45,16 @@ export default function IndividualniVyukaPage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<User className="h-3.5 w-3.5" />}>
-              Individuální
+              {t.text("pill", "Individuální")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Individuální výuka
+              {t.text("heading", "Individuální výuka")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Výuka přizpůsobená přesně vám. Termíny dle dohody, tempo dle vašich potřeb.
-              Ideální pro rychlý pokrok nebo specifické cíle.
+              {t.text(
+                "lead",
+                "Výuka přizpůsobená přesně vám. Termíny dle dohody, tempo dle vašich potřeb. Ideální pro rychlý pokrok nebo specifické cíle.",
+              )}
             </SectionLead>
           </div>
         </section>
@@ -81,7 +86,7 @@ export default function IndividualniVyukaPage() {
               <ul className="space-y-2 font-medium text-black">
                 <li>• <strong>Délka lekce:</strong> 60 minut</li>
                 <li>• <strong>Místo:</strong> dle dohody, Praha</li>
-                <li>• <strong>Cena:</strong> od 700 Kč / lekce</li>
+                <li>• <strong>Cena:</strong> podle počtu lekcí a osob — ozvěte se nám</li>
                 <li>• <strong>Skupiny:</strong> 1–3 osoby</li>
               </ul>
             </div>

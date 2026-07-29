@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Kurzy pro dospělé | Inlineškola.cz",
@@ -31,7 +32,9 @@ const CARDS = [
   },
 ];
 
-export default function KurzyProDospolePage() {
+export default async function KurzyProDospolePage() {
+  const t = await getTextyStranky("kurzy-pro-dospele");
+
   return (
     <>
       <Navbar />
@@ -42,14 +45,16 @@ export default function KurzyProDospolePage() {
         <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
             <SectionPill tone="lilac" icon={<Users className="h-3.5 w-3.5" />}>
-              Dospělí
+              {t.text("pill", "Dospělí")}
             </SectionPill>
             <HighlightedHeading as="h1" size="section" className="mt-5">
-              Kurzy pro dospělé
+              {t.text("heading", "Kurzy pro dospělé")}
             </HighlightedHeading>
             <SectionLead className="mt-6">
-              Nikdy není pozdě naučit se bruslit. Naše kurzy pro dospělé jsou vedeny
-              s respektem k vašemu tempu a v příjemné přátelské atmosféře.
+              {t.text(
+                "lead",
+                "Nikdy není pozdě naučit se bruslit. Naše kurzy pro dospělé jsou vedeny s respektem k vašemu tempu a v příjemné přátelské atmosféře.",
+              )}
             </SectionLead>
           </div>
         </section>

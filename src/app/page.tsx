@@ -16,7 +16,7 @@ export default function Home() {
         <Hero />
         <ActivitiesBento />
         <GalleryStrip />
-        <ContactFormSection />
+        <ContactFormSection zdroj="/" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/illustrations/last-line-w-characters.svg"

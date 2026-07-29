@@ -36,7 +36,7 @@ export default function Hero() {
       className="relative isolate overflow-x-clip"
     >
       {/* Yellow wavy line with characters — full width, no start/end points */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <motion.img
         src="/illustrations/hero-line-w-characters.svg"
         alt=""

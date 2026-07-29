@@ -1,12 +1,14 @@
 import Image from "next/image";
-import { LEADERSHIP, INSTRUCTORS } from "@/data/team";
+import { getTeam } from "@/lib/content/team";
 
 /*
   Leadership (photo + bio) followed by the full instructor grid
   (photo + name only) — mirrors inlineskola.cz/nas-tym-2/ but in the
   new site's card/illustration language instead of a plain WP layout.
 */
-export default function TeamSection() {
+export default async function TeamSection() {
+  const { leadership: LEADERSHIP, instructors: INSTRUCTORS } = await getTeam();
+
   return (
     <section className="py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">

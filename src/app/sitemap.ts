@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SPORT_NAV_ROWS } from "@/data/sport-nav";
+import { getSportNavRows } from "@/lib/content/sports";
 
 const BASE_URL = "https://inlineskola.cz";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     { url: "/", priority: 1.0, changeFrequency: "weekly" as const },
     { url: "/organizace", priority: 0.8, changeFrequency: "monthly" as const },
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "/eshop", priority: 0.6, changeFrequency: "monthly" as const },
     { url: "/galerie", priority: 0.6, changeFrequency: "weekly" as const },
     { url: "/vseobecne-podminky", priority: 0.3, changeFrequency: "yearly" as const },
-    ...SPORT_NAV_ROWS.map((s) => ({
+    ...(await getSportNavRows()).map((s) => ({
       url: `/sporty/${s.slug}`,
       priority: 0.65,
       changeFrequency: "monthly" as const,

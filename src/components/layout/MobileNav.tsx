@@ -7,19 +7,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/illustrations/Logo";
-import { SPORT_NAV_ROWS, sportStripLabel } from "@/data/sport-nav";
+import type { SportNavRow } from "@/lib/content/types";
 
 interface MobileNavProps {
+  sportRows: SportNavRow[];
   open: boolean;
   onClose: () => void;
   pathname: string;
 }
 
-const MOBILE_SPORT_LINKS = SPORT_NAV_ROWS.map((item) => ({
-  href: `/sporty/${item.slug}`,
-  label: sportStripLabel(item),
-  icon: item.icon,
-}));
+
 
 type AccordionItem = {
   label: string;
@@ -62,7 +59,12 @@ const ACCORDION_ITEMS: AccordionItem[] = [
   Mobile menu — accordion nav items (O NÁS, PŘÍMĚSTSKÉ TÁBORY, DÁLE NABÍZÍME)
   above the sport tiles (Figma "IS_menu_sporty").
 */
-export function MobileNav({ open, onClose, pathname }: MobileNavProps) {
+export function MobileNav({ open, onClose, pathname, sportRows }: MobileNavProps) {
+  const MOBILE_SPORT_LINKS = sportRows.map((item) => ({
+    href: `/sporty/${item.slug}`,
+    label: item.stripLabel ?? item.label,
+    icon: item.icon,
+  }));
   const [expanded, setExpanded] = useState<string | null>(null);
 
   // Lock background scroll while the menu is open

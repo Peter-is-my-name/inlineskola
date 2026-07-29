@@ -71,8 +71,7 @@ export default function BruslirnaPage() {
               <ul className="space-y-2 font-medium text-black">
                 <li>• <strong>Místo:</strong> Praha (přesná adresa na vyžádání)</li>
                 <li>• <strong>Provozní doba:</strong> dle aktuálního rozvrhu</li>
-                <li>• <strong>Vstupné:</strong> od 80 Kč / hodina</li>
-                <li>• <strong>Půjčovna:</strong> brusle od 60 Kč, helma 30 Kč, sada chráničů 30 Kč</li>
+                <li>• <strong>Vstupné a půjčovné:</strong> podle aktuálního ceníku — rádi vám je pošleme</li>
                 <li>• <strong>Vhodné pro:</strong> děti od 4 let i dospělé</li>
               </ul>
             </div>

@@ -92,7 +92,7 @@ export default function DarkovePoukazkyPage() {
               <ul className="space-y-2 font-medium text-black">
                 <li>• <strong>Platnost:</strong> 12 měsíců od vystavení</li>
                 <li>• <strong>Forma:</strong> elektronická (email) nebo tištěná</li>
-                <li>• <strong>Minimální hodnota:</strong> od 500 Kč</li>
+                <li>• <strong>Hodnota:</strong> podle vašeho výběru — domluvíme se</li>
                 <li>• <strong>Přenositelnost:</strong> poukázku může využít kdokoliv</li>
               </ul>
             </div>

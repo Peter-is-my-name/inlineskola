@@ -9,14 +9,7 @@ import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
 import TaboryOffering from "@/components/sections/TaboryOffering";
 import YouTubeVideo from "@/components/sections/YouTubeVideo";
-import {
-  WHY_CARDS,
-  DAILY_SCHEDULE,
-  PRICE_INCLUDES,
-  PRICE_EXCLUDES,
-  PRICE_NOTES,
-  TESTIMONIALS,
-} from "@/data/tabory";
+import { getCampCategories, getCampMeta } from "@/lib/content/tabory";
 
 export const metadata: Metadata = {
   title: "Příměstské tábory | Inlineškola.cz",
@@ -26,7 +19,27 @@ export const metadata: Metadata = {
 
 const REGISTRATION_LINK = "https://forms.fillout.com/t/8GgBC6xi8Hus?";
 
-export default function PrimestskeTaboryPage() {
+export default async function PrimestskeTaboryPage() {
+  const [categories, meta] = await Promise.all([
+    getCampCategories(),
+    getCampMeta(),
+  ]);
+
+  /*
+    Nejnižší cena se počítá z vypsaných zaměření, ne napevno — jinak by
+    stačilo, aby klient v administraci zdražil, a na webu by dál svítila
+    stará částka, kterou by po nás rodiče právem chtěli.
+  */
+  const cenaOd = najnizsiCena(categories);
+  const {
+    whyCards: WHY_CARDS,
+    dailySchedule: DAILY_SCHEDULE,
+    priceIncludes: PRICE_INCLUDES,
+    priceExcludes: PRICE_EXCLUDES,
+    priceNotes: PRICE_NOTES,
+    testimonials: TESTIMONIALS,
+  } = meta;
+
   return (
     <>
       <Navbar />
@@ -108,7 +121,7 @@ export default function PrimestskeTaboryPage() {
               <div className="flex items-center gap-2 mb-8">
                 <CreditCard className="h-6 w-6" />
                 <span className="font-display font-semibold text-2xl sm:text-3xl">
-                  Cena od 3 900 Kč
+                  {cenaOd}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -147,7 +160,7 @@ export default function PrimestskeTaboryPage() {
         </section>
 
         {/* Category + location offering */}
-        <TaboryOffering />
+        <TaboryOffering categories={categories} />
 
         {/* Testimonials */}
         <section className="py-12 sm:py-16">
@@ -207,4 +220,20 @@ export default function PrimestskeTaboryPage() {
       <Footer />
     </>
   );
+}
+
+/** Najde nejnižší cenu mezi zaměřeními a vrátí ji jako „Cena od …“. */
+function najnizsiCena(kategorie: { priceFrom?: string | null }[]): string {
+  const ceny = kategorie
+    .map((k) => k.priceFrom ?? "")
+    .map((text) => ({
+      text,
+      cislo: Number(text.replace(/[^\d]/g, "")),
+    }))
+    .filter((c) => Number.isFinite(c.cislo) && c.cislo > 0);
+
+  if (ceny.length === 0) return "Ceny podle zaměření";
+
+  const nejnizsi = ceny.reduce((a, b) => (b.cislo < a.cislo ? b : a));
+  return `Cena od ${nejnizsi.text}`;
 }
