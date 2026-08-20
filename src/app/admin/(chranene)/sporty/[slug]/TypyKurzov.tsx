@@ -279,7 +279,7 @@ function FormaLokality({
             name="location"
             defaultValue={z.location}
             invalid={Boolean(stav.chyby?.location)}
-            maxLength={120}
+            maxLength={200}
             required
           />
         </Field>
@@ -295,7 +295,7 @@ function FormaLokality({
             name="schedule"
             defaultValue={z.schedule}
             invalid={Boolean(stav.chyby?.schedule)}
-            maxLength={200}
+            maxLength={400}
           />
         </Field>
       </div>
@@ -311,7 +311,7 @@ function FormaLokality({
           name="description"
           defaultValue={z.description}
           invalid={Boolean(stav.chyby?.description)}
-          maxLength={600}
+          maxLength={2000}
           rows={3}
         />
       </Field>
@@ -359,7 +359,7 @@ function FormaLokality({
             name="more_info_label"
             defaultValue={z.moreInfoLabel ?? ""}
             invalid={Boolean(stav.chyby?.more_info_label)}
-            maxLength={60}
+            maxLength={120}
             placeholder="Více informací"
           />
         </Field>
@@ -434,7 +434,7 @@ function FormaTypu({
         name="label"
         defaultValue={typ.zobrazenyLabel}
         invalid={Boolean(stav.chyby?.label)}
-        maxLength={80}
+        maxLength={160}
         autoFocus
         aria-label="Název typu kurzu"
         required

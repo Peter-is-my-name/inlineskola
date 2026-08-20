@@ -38,7 +38,7 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
             name="label"
             defaultValue={sport.zobrazene.label}
             invalid={Boolean(stav.chyby?.label)}
-            maxLength={60}
+            maxLength={120}
             required
           />
         </Field>
@@ -54,7 +54,7 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
             name="strip_label"
             defaultValue={sport.zobrazene.stripLabel ?? ""}
             invalid={Boolean(stav.chyby?.strip_label)}
-            maxLength={40}
+            maxLength={80}
             placeholder={sport.zobrazene.label}
           />
         </Field>

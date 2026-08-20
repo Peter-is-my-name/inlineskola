@@ -141,7 +141,7 @@ function FormaCiela({
           name="label"
           defaultValue={ciel.zobrazenyLabel}
           invalid={Boolean(stav.chyby?.label)}
-          maxLength={60}
+          maxLength={120}
           autoFocus
           aria-label="Text cíle"
           required

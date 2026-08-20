@@ -85,7 +85,7 @@ export function UvodnyBlok({
             name="pill_label"
             defaultValue={detail.zobrazene.pillLabel}
             invalid={Boolean(stav.chyby?.pill_label)}
-            maxLength={40}
+            maxLength={80}
             required
           />
         </Field>
@@ -102,7 +102,7 @@ export function UvodnyBlok({
             name="title"
             defaultValue={detail.zobrazene.title}
             invalid={Boolean(stav.chyby?.title)}
-            maxLength={120}
+            maxLength={200}
             required
           />
         </Field>
@@ -119,7 +119,7 @@ export function UvodnyBlok({
             name="description"
             defaultValue={detail.zobrazene.description}
             invalid={Boolean(stav.chyby?.description)}
-            maxLength={1200}
+            maxLength={4000}
             rows={5}
             required
           />

@@ -67,7 +67,7 @@ export function ClenForm({ clen }: { clen: AdminTeamMember }) {
           defaultValue={clen.zobrazene.name}
           onChange={oznacZmenu}
           invalid={Boolean(stav.chyby?.name)}
-          maxLength={80}
+          maxLength={160}
           required
         />
       </Field>
@@ -88,7 +88,7 @@ export function ClenForm({ clen }: { clen: AdminTeamMember }) {
           defaultValue={clen.zobrazene.bio ?? ""}
           onChange={oznacZmenu}
           invalid={Boolean(stav.chyby?.bio)}
-          maxLength={1200}
+          maxLength={4000}
           rows={6}
         />
       </Field>

@@ -49,7 +49,7 @@ function chybyZo(vysledok: z.ZodError): Record<string, string> {
 const odkaz = z
   .string()
   .trim()
-  .max(500, "Odkaz je příliš dlouhý.")
+  .max(800, "Odkaz je příliš dlouhý.")
   .refine(
     (v) => v === "" || /^https?:\/\/.+/.test(v),
     "Odkaz musí začínat http:// nebo https://",
@@ -63,11 +63,11 @@ const schemaSportu = z.object({
     .string()
     .trim()
     .min(2, "Název musí mít alespoň 2 znaky.")
-    .max(60, "Název je příliš dlouhý."),
+    .max(120, "Název je příliš dlouhý."),
   strip_label: z
     .string()
     .trim()
-    .max(40, "Krátký název je příliš dlouhý.")
+    .max(80, "Krátký název je příliš dlouhý.")
     .transform((v) => (v === "" ? null : v)),
 });
 
@@ -99,17 +99,17 @@ const schemaDetailu = z.object({
     .string()
     .trim()
     .min(2, "Štítek musí mít alespoň 2 znaky.")
-    .max(40, "Štítek je příliš dlouhý."),
+    .max(80, "Štítek je příliš dlouhý."),
   title: z
     .string()
     .trim()
     .min(3, "Nadpis musí mít alespoň 3 znaky.")
-    .max(120, "Nadpis je příliš dlouhý."),
+    .max(200, "Nadpis je příliš dlouhý."),
   description: z
     .string()
     .trim()
     .min(10, "Popis musí mít alespoň 10 znaků.")
-    .max(1200, "Popis je příliš dlouhý."),
+    .max(4000, "Popis je příliš dlouhý."),
   video_youtube_id: z
     .string()
     .trim()
@@ -194,7 +194,7 @@ const schemaCiela = z.object({
     .string()
     .trim()
     .min(2, "Text musí mít alespoň 2 znaky.")
-    .max(60, "Text je příliš dlouhý."),
+    .max(120, "Text je příliš dlouhý."),
 });
 
 export async function ulozCiel(
@@ -240,7 +240,7 @@ const schemaTypu = z.object({
     .string()
     .trim()
     .min(2, "Název musí mít alespoň 2 znaky.")
-    .max(80, "Název je příliš dlouhý."),
+    .max(160, "Název je příliš dlouhý."),
 });
 
 export async function ulozTypKurzu(
@@ -282,15 +282,15 @@ const schemaLokality = z.object({
     .string()
     .trim()
     .min(2, "Název místa musí mít alespoň 2 znaky.")
-    .max(120, "Název místa je příliš dlouhý."),
-  schedule: z.string().trim().max(200, "Termín je příliš dlouhý."),
-  description: z.string().trim().max(600, "Popis je příliš dlouhý."),
+    .max(200, "Název místa je příliš dlouhý."),
+  schedule: z.string().trim().max(400, "Termín je příliš dlouhý."),
+  description: z.string().trim().max(2000, "Popis je příliš dlouhý."),
   registration_url: odkaz,
   more_info_url: odkaz,
   more_info_label: z
     .string()
     .trim()
-    .max(60, "Text odkazu je příliš dlouhý.")
+    .max(120, "Text odkazu je příliš dlouhý.")
     .transform((v) => (v === "" ? null : v)),
 });
 

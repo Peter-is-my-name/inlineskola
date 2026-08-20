@@ -147,7 +147,7 @@ const schemaPopisu = z.object({
   alt: z
     .string()
     .trim()
-    .max(200, "Popis je příliš dlouhý (max 200 znaků).")
+    .max(400, "Popis je příliš dlouhý (max 400 znaků).")
     .default(""),
   title: z.string().trim().max(120).optional(),
 });

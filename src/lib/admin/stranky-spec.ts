@@ -39,10 +39,10 @@ const nadpisALead = (kdePopis: string): Slot[] => [
     name: "pill",
     label: "Štítek nad nadpisem",
     typ: "text",
-    maxDlzka: 40,
+    maxDlzka: 80,
     hint: "Krátké slovo v barevném rámečku.",
   },
-  { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 120 },
+  { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
   {
     name: "lead",
     label: "Úvodní odstavec",
@@ -67,7 +67,7 @@ export const STRANKY: SpecStranky[] = [
         nadpis: "Co nabízíme",
         popis: "Jeden řádek = jedna odrážka.",
         sloty: [
-          { name: "offers_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 80 },
+          { name: "offers_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 160 },
           {
             name: "offers",
             label: "Seznam toho, co nabízíte",
@@ -84,7 +84,7 @@ export const STRANKY: SpecStranky[] = [
             name: "expectations_heading",
             label: "Nadpis sekce",
             typ: "text",
-            maxDlzka: 80,
+            maxDlzka: 160,
           },
           {
             name: "expectations",
@@ -97,28 +97,28 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Jak se přihlásit",
         sloty: [
-          { name: "steps_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 80 },
+          { name: "steps_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 160 },
           {
             name: "step1_title",
             label: "1. krok — nadpis",
             typ: "text",
-            maxDlzka: 60,
+            maxDlzka: 120,
           },
-          { name: "step1_text", label: "1. krok — text", typ: "odstavec", maxDlzka: 400 },
+          { name: "step1_text", label: "1. krok — text", typ: "odstavec", maxDlzka: 1200 },
           {
             name: "step2_title",
             label: "2. krok — nadpis",
             typ: "text",
-            maxDlzka: 60,
+            maxDlzka: 120,
           },
-          { name: "step2_text", label: "2. krok — text", typ: "odstavec", maxDlzka: 400 },
+          { name: "step2_text", label: "2. krok — text", typ: "odstavec", maxDlzka: 1200 },
           {
             name: "step3_title",
             label: "3. krok — nadpis",
             typ: "text",
-            maxDlzka: 60,
+            maxDlzka: 120,
           },
-          { name: "step3_text", label: "3. krok — text", typ: "odstavec", maxDlzka: 400 },
+          { name: "step3_text", label: "3. krok — text", typ: "odstavec", maxDlzka: 1200 },
         ],
       },
     ],
@@ -133,8 +133,8 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Úvod",
         sloty: [
-          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 40 },
-          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 120 },
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
         ],
       },
       {
@@ -145,13 +145,13 @@ export const STRANKY: SpecStranky[] = [
             name: "form_heading",
             label: "Nadpis u formuláře",
             typ: "text",
-            maxDlzka: 80,
+            maxDlzka: 160,
           },
           {
             name: "form_note",
             label: "Text pod nadpisem",
             typ: "odstavec",
-            maxDlzka: 400,
+            maxDlzka: 1200,
           },
         ],
       },
@@ -217,8 +217,8 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Úvod",
         sloty: [
-          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 40 },
-          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 120 },
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
         ],
       },
     ],

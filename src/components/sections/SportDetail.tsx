@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Play, MapPin, Sparkles, BookOpen, Layers } from "lucide-react";
+import { MapPin, Sparkles, BookOpen, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
+import YouTubeVideo from "@/components/sections/YouTubeVideo";
 import type { SportDetail, TopicTone } from "@/lib/content/types";
 
 const TONE_CHIP: Record<TopicTone, string> = {
@@ -96,9 +97,28 @@ function SportHero({ detail }: Props) {
 
 function SportVideo({ detail }: Props) {
   const reduce = useReducedMotion();
+
+  /*
+    Když je vyplněné video, přehraje se doopravdy. Dřív tu byl jen obrázek
+    s tlačítkem, které nic nedělalo — proto klient hlásil, že se změna
+    videa v administraci neprojeví.
+  */
+  if (detail.videoYoutubeId) {
+    return (
+      <YouTubeVideo
+        videoId={detail.videoYoutubeId}
+        title={`${detail.title} – ukázkové video`}
+        poster={detail.poster || undefined}
+      />
+    );
+  }
+
+  // Bez videa zůstane samotný obrázek — bez tlačítka, které by lhalo.
+  if (!detail.poster) return null;
+
   return (
     <section className="relative pb-16 sm:pb-24">
-      <div className="relative mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-[880px] px-4 sm:px-6 lg:px-10">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
@@ -108,20 +128,12 @@ function SportVideo({ detail }: Props) {
         >
           <Image
             src={detail.poster}
-            alt={`${detail.title} – ukázkové video`}
+            alt={detail.title}
             fill
-            sizes="(min-width: 1100px) 1100px, 100vw"
+            sizes="(min-width: 880px) 880px, 100vw"
             className="object-cover"
             priority
           />
-          {/* Play button overlay */}
-          <button
-            type="button"
-            aria-label="Přehrát video"
-            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center size-[88px] sm:size-[104px] rounded-full bg-cta-green border-[2.5px] border-foreground hover:scale-105 transition-transform shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)]"
-          >
-            <Play className="size-9 sm:size-11 fill-foreground text-foreground ml-1" />
-          </button>
         </motion.div>
       </div>
     </section>

@@ -8,6 +8,14 @@ import { Play } from "lucide-react";
 interface Props {
   videoId: string;
   title: string;
+  /*
+    Vlastní náhled. Bez něj se použije náhled z YouTube — ten ale u starších
+    videí často neexistuje v plném rozlišení, takže když máme svůj obrázek
+    z knihovny, má přednost.
+  */
+  poster?: string;
+  /** Šířka rámu. Klient si stěžoval, že jsou videa příliš velká. */
+  sirka?: "bezna" | "uzka";
 }
 
 /*
@@ -17,13 +25,22 @@ interface Props {
   only after the user clicks, instead of embedding YouTube's player
   (and its JS) up front.
 */
-export default function YouTubeVideo({ videoId, title }: Props) {
+export default function YouTubeVideo({
+  videoId,
+  title,
+  poster,
+  sirka = "uzka",
+}: Props) {
   const [playing, setPlaying] = useState(false);
   const reduce = useReducedMotion();
 
   return (
     <section className="relative pb-16 sm:pb-24">
-      <div className="relative mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-10">
+      <div
+        className={`relative mx-auto px-4 sm:px-6 lg:px-10 ${
+          sirka === "uzka" ? "max-w-[880px]" : "max-w-[1100px]"
+        }`}
+      >
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
@@ -47,10 +64,10 @@ export default function YouTubeVideo({ videoId, title }: Props) {
               className="group absolute inset-0 size-full"
             >
               <Image
-                src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
+                src={poster || `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
                 alt={title}
                 fill
-                sizes="(min-width: 1100px) 1100px, 100vw"
+                sizes="(min-width: 880px) 880px, 100vw"
                 className="object-cover"
                 priority
               />
