@@ -10,6 +10,11 @@ import { SectionPill } from "@/components/ui/SectionPill";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
 import YouTubeVideo from "@/components/sections/YouTubeVideo";
+import {
+  VelkyPanacik,
+  LinkaSPostavami,
+  PanacikUVidea,
+} from "@/components/sections/SportDekorace";
 import type { SportDetail, TopicTone } from "@/lib/content/types";
 
 const TONE_CHIP: Record<TopicTone, string> = {
@@ -54,24 +59,11 @@ function SportHero({ detail }: Props) {
   const reduce = useReducedMotion();
   return (
     <section className="relative pt-10 sm:pt-14 pb-8 sm:pb-12 overflow-hidden">
-      {/* Left orange skater sticker */}
-      <Image
-        src="/illustrations/hero-orange-skate.svg"
-        alt=""
-        aria-hidden
-        width={200}
-        height={160}
-        className="pointer-events-none absolute hidden md:block left-2 lg:left-10 top-2 w-[120px] lg:w-[160px] h-auto z-0 drop-shadow-[0_10px_22px_rgba(0,0,0,0.18)]"
-      />
-      {/* Right tent / kayak sticker */}
-      <Image
-        src="/illustrations/orange-tent.svg"
-        alt=""
-        aria-hidden
-        width={180}
-        height={160}
-        className="pointer-events-none absolute hidden md:block right-2 lg:right-10 top-2 w-[110px] lg:w-[150px] h-auto z-0 drop-shadow-[0_10px_22px_rgba(0,0,0,0.18)]"
-      />
+      {/*
+        Panáček podle sportu. Dřív tu byl stan — i na stránce bruslení,
+        což byl přesně ten nesoulad, na který klient upozorňoval.
+      */}
+      <VelkyPanacik slug={detail.slug} />
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10 text-center">
         <motion.div
@@ -105,11 +97,19 @@ function SportVideo({ detail }: Props) {
   */
   if (detail.videoYoutubeId) {
     return (
-      <YouTubeVideo
-        videoId={detail.videoYoutubeId}
-        title={`${detail.title} – ukázkové video`}
-        poster={detail.poster || undefined}
-      />
+      <>
+        <div className="relative">
+          <YouTubeVideo
+            videoId={detail.videoYoutubeId}
+            title={`${detail.title} – ukázkové video`}
+            poster={detail.poster || undefined}
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-16 mx-auto max-w-[880px] px-4 sm:px-6 lg:px-10">
+            <PanacikUVidea slug={detail.slug} />
+          </div>
+        </div>
+        <LinkaSPostavami slug={detail.slug} />
+      </>
     );
   }
 
@@ -136,6 +136,8 @@ function SportVideo({ detail }: Props) {
           />
         </motion.div>
       </div>
+
+      <LinkaSPostavami slug={detail.slug} />
     </section>
   );
 }
@@ -246,7 +248,14 @@ function SportOffering({ detail }: Props) {
         {/* Step 2 — location (only when the course type has more than one) */}
         {hasMultipleLocations && (
           <>
-            <div className="mt-16 sm:mt-20">
+            {/* Linka s postavami, jak ji má návrh před výběrem lokality */}
+            <div className="mt-10">
+              <LinkaSPostavami
+                slug={detail.slug}
+                varianta="pred-lokalitami"
+              />
+            </div>
+            <div className="mt-6 sm:mt-8">
               <SectionPill tone="lilac" icon={<MapPin className="h-3.5 w-3.5" />}>
                 Lokality
               </SectionPill>
