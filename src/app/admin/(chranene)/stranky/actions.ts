@@ -8,6 +8,7 @@ import {
   jeEditovatelnaStranka,
   slotyStranky,
 } from "@/lib/admin/stranky-spec";
+import { vytiahniYoutubeId } from "@/lib/youtube";
 
 /*
   Ukladanie textov podstránok.
@@ -37,6 +38,25 @@ export async function ulozStranku(
 
   for (const slot of sloty) {
     const surova = String(formData.get(slot.name) ?? "").trim();
+
+    if (slot.typ === "video") {
+      /*
+        Ukládá se samotné ID, ne celý odkaz — přehrávač ho potřebuje
+        v tomhle tvaru a klient tak může vložit jakoukoli podobu adresy.
+      */
+      if (surova === "") {
+        hodnoty[slot.name] = "";
+        continue;
+      }
+      const id = vytiahniYoutubeId(surova);
+      if (!id) {
+        chyby[slot.name] =
+          "Odkazu nerozumíme. Vložte adresu videa z YouTube, např. https://www.youtube.com/watch?v=…";
+        continue;
+      }
+      hodnoty[slot.name] = id;
+      continue;
+    }
 
     if (slot.typ === "zoznam") {
       // Jeden riadok = jedna odrážka. Prázdne riadky sa zahodia, aby

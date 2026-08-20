@@ -9,7 +9,7 @@
   Typ `zoznam` je odrážkový zoznam. V editore sa píše jeden riadok = jedna
   odrážka, čo je pre neprogramátora najprirodzenejšie.
 */
-export type TypSlotu = "text" | "odstavec" | "zoznam";
+export type TypSlotu = "text" | "odstavec" | "zoznam" | "video";
 
 export type Slot = {
   name: string;
@@ -53,6 +53,59 @@ const nadpisALead = (kdePopis: string): Slot[] => [
 ];
 
 export const STRANKY: SpecStranky[] = [
+  {
+    slug: "primestske-tabory",
+    nazov: "Příměstské tábory",
+    cesta: "/primestske-tabory",
+    popis: "Hlavní stránka táborů — úvod, video a nadpisy sekcí.",
+    sekcie: [
+      {
+        nadpis: "Úvod",
+        sloty: [
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
+          {
+            name: "video",
+            label: "Video z YouTube",
+            typ: "video",
+            hint: "Vložte odkaz na video. Nechte prázdné, pokud video nechcete.",
+          },
+          {
+            name: "lead",
+            label: "Úvodní text",
+            typ: "odstavec",
+            maxDlzka: 1600,
+            hint: "Zobrazuje se pod videem. Prázdný řádek oddělí odstavce.",
+          },
+        ],
+      },
+      {
+        nadpis: "Nadpisy sekcí",
+        popis: "Pořadí sekcí je dané, měnit jde jen jejich nadpisy.",
+        sloty: [
+          { name: "offering_heading", label: "Zaměření a lokality", typ: "text", maxDlzka: 200 },
+          { name: "why_heading", label: "Proč naše tábory", typ: "text", maxDlzka: 200 },
+          { name: "schedule_heading", label: "Jak vypadá den", typ: "text", maxDlzka: 200 },
+          {
+            name: "schedule_note",
+            label: "Poznámka pod programem",
+            typ: "odstavec",
+            maxDlzka: 400,
+          },
+          { name: "price_heading", label: "Co je v ceně", typ: "text", maxDlzka: 200 },
+          { name: "testimonials_heading", label: "Co říkají rodiče", typ: "text", maxDlzka: 200 },
+          { name: "gallery_heading", label: "Fotogalerie", typ: "text", maxDlzka: 200 },
+          {
+            name: "gallery_lead",
+            label: "Text u fotogalerie",
+            typ: "odstavec",
+            maxDlzka: 600,
+          },
+        ],
+      },
+    ],
+  },
+
   {
     slug: "pripoj-se-k-nam",
     nazov: "Připoj se k nám",

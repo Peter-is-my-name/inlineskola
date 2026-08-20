@@ -18,8 +18,10 @@ import type { CampCategory } from "@/lib/content/types";
 */
 export default function TaboryOffering({
   categories,
+  nadpis = "Vyberte si zaměření a lokalitu",
 }: {
   categories: CampCategory[];
+  nadpis?: string;
 }) {
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeLocation, setActiveLocation] = useState(0);
@@ -40,7 +42,7 @@ export default function TaboryOffering({
           Nabídka
         </SectionPill>
         <HighlightedHeading as="h2" size="section" className="mt-5">
-          Vyberte si zaměření a lokalitu
+          {nadpis}
         </HighlightedHeading>
 
         {/* Step 1 — category */}

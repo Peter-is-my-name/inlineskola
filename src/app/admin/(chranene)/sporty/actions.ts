@@ -13,6 +13,7 @@ import {
 } from "@/lib/admin/content-actions";
 import { createClient } from "@/lib/supabase/server";
 import { TAGS } from "@/lib/content/tags";
+import { vytiahniYoutubeId } from "@/lib/youtube";
 
 /*
   Akcie editora športov.
@@ -116,26 +117,6 @@ const schemaDetailu = z.object({
     .max(200)
     .transform((v) => vytiahniYoutubeId(v)),
 });
-
-/*
-  Klient nebude hľadať „ID videa" — skopíruje odkaz z YouTube. Prijmeme
-  teda oboje a identifikátor si vytiahneme sami.
-*/
-function vytiahniYoutubeId(vstup: string): string | null {
-  const v = vstup.trim();
-  if (!v) return null;
-  const vzory = [
-    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
-    /(?:youtu\.be\/)([\w-]{11})/,
-    /(?:youtube\.com\/embed\/)([\w-]{11})/,
-    /^([\w-]{11})$/,
-  ];
-  for (const vzor of vzory) {
-    const zhoda = v.match(vzor);
-    if (zhoda) return zhoda[1];
-  }
-  return null;
-}
 
 export async function ulozDetailSportu(
   _prev: StavFormulara,

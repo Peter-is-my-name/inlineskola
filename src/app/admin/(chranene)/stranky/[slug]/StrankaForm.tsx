@@ -7,6 +7,7 @@ import { Field, Input, Textarea } from "@/components/admin/ui/Field";
 import { useToast } from "@/components/admin/ui/Toast";
 import type { AdminStranka } from "@/lib/admin/stranky";
 import { ulozStranku, type StavStranky } from "../actions";
+import { odkazNaVideo } from "@/lib/youtube";
 
 /*
   Formulár textov stránky.
@@ -74,6 +75,27 @@ export function StrankaForm({ stranka }: { stranka: AdminStranka }) {
               }
 
               const text = typeof hodnota === "string" ? hodnota : "";
+
+              if (slot.typ === "video") {
+                return (
+                  <Field
+                    key={slot.name}
+                    label={slot.label}
+                    htmlFor={slot.name}
+                    error={chyba}
+                    hint={slot.hint}
+                  >
+                    <Input
+                      id={slot.name}
+                      name={slot.name}
+                      type="url"
+                      defaultValue={odkazNaVideo(text)}
+                      invalid={Boolean(chyba)}
+                      placeholder="https://www.youtube.com/watch?v=…"
+                    />
+                  </Field>
+                );
+              }
 
               return (
                 <Field
