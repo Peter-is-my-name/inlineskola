@@ -2,7 +2,7 @@ import "server-only";
 import { cacheTag, cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { TAGS } from "./tags";
-import type { CampCategory, CampMeta } from "./types";
+import type { CampCategory, CampMeta, CampPage } from "./types";
 
 type Sortable = { sort_order: number };
 const bySort = (a: Sortable, b: Sortable) => a.sort_order - b.sort_order;
@@ -18,7 +18,7 @@ export async function getCampCategories(): Promise<CampCategory[]> {
     .from("camp_categories")
     .select(
       `key, label, emoji, summary, price_from, age_range, sort_order,
-       camp_locations ( location, description, registration_url, sort_order )`,
+       camp_locations ( location, description, registration_url, slug, sort_order )`,
     )
     .order("sort_order");
 
@@ -36,6 +36,7 @@ export async function getCampCategories(): Promise<CampCategory[]> {
       location: string;
       description: string | null;
       registration_url: string | null;
+      slug: string | null;
       sort_order: number;
     }[];
   }[];
@@ -51,6 +52,7 @@ export async function getCampCategories(): Promise<CampCategory[]> {
       location: l.location,
       description: l.description ?? undefined,
       registrationLink: l.registration_url ?? "",
+      slug: l.slug ?? undefined,
     })),
   }));
 }
@@ -108,4 +110,106 @@ export async function getCampMeta(): Promise<CampMeta> {
       author: t.author as string,
     })),
   };
+}
+
+/*
+  Jedna stránka tábora.
+
+  Adresy jsou převzaté ze starého webu (např. /inline-primestsky-tabor-cerny-most),
+  aby odkazy z Googlu, letáků a e-mailů dál fungovaly. Proto se neskládají
+  z názvu, ale čtou z databáze.
+*/
+export async function getCampPage(slug: string): Promise<CampPage | undefined> {
+  "use cache";
+  cacheTag(TAGS.camps);
+  cacheLife("max");
+
+  const db = createPublicClient();
+  const { data, error } = await db
+    .from("camp_locations")
+    .select(
+      `location, description, registration_url, slug,
+       intro, activities, venue_short, venue_description, day_program,
+       schedule, price_note, reasons, support_note,
+       camp_categories ( key, label, emoji, summary, price_from, age_range )`,
+    )
+    .eq("slug", slug)
+    .is("deleted_at", null)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error) throw new Error(`getCampPage(${slug}): ${error.message}`);
+  if (!data) return undefined;
+
+  const r = data as unknown as {
+    location: string;
+    description: string | null;
+    registration_url: string | null;
+    slug: string;
+    intro: string;
+    activities: string;
+    venue_short: string;
+    venue_description: string;
+    day_program: string;
+    schedule: string;
+    price_note: string;
+    reasons: string;
+    support_note: string;
+    camp_categories: {
+      key: string;
+      label: string;
+      emoji: string | null;
+      summary: string | null;
+      price_from: string | null;
+      age_range: string | null;
+    } | null;
+  };
+
+  return {
+    slug: r.slug,
+    location: r.location,
+    categoryKey: r.camp_categories?.key ?? "",
+    categoryLabel: r.camp_categories?.label ?? "",
+    categoryEmoji: r.camp_categories?.emoji ?? "",
+    categorySummary: r.camp_categories?.summary ?? "",
+    priceFrom: r.camp_categories?.price_from ?? "",
+    ageRange: r.camp_categories?.age_range ?? "",
+    registrationLink: r.registration_url ?? "",
+    description: r.description ?? "",
+    intro: r.intro ?? "",
+    activities: naRiadky(r.activities),
+    venueShort: r.venue_short ?? "",
+    venueDescription: r.venue_description ?? "",
+    dayProgram: naRiadky(r.day_program),
+    schedule: r.schedule ?? "",
+    priceNote: r.price_note ?? "",
+    reasons: naRiadky(r.reasons),
+    supportNote: r.support_note ?? "",
+  };
+}
+
+/** Adresy všech táborů, které mají vlastní stránku. */
+export async function getCampPageSlugs(): Promise<string[]> {
+  "use cache";
+  cacheTag(TAGS.camps);
+  cacheLife("max");
+
+  const db = createPublicClient();
+  const { data, error } = await db
+    .from("camp_locations")
+    .select("slug")
+    .not("slug", "is", null)
+    .is("deleted_at", null)
+    .eq("is_published", true);
+
+  if (error) throw new Error(`getCampPageSlugs: ${error.message}`);
+  return ((data ?? []) as { slug: string }[]).map((r) => r.slug);
+}
+
+/** Jeden řádek = jedna odrážka. Prázdné řádky se zahodí. */
+function naRiadky(hodnota: string | null): string[] {
+  return (hodnota ?? "")
+    .split("\n")
+    .map((r) => r.trim())
+    .filter(Boolean);
 }

@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Eshop | Inlineškola.cz",
+  title: "Eshop",
   description: "Eshop s inline bruslemi, helmami, chrániči a příslušenstvím. Brzy spuštěno.",
 };
 

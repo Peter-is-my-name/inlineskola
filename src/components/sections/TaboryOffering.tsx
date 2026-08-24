@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Layers, MapPin, Tag, Users } from "lucide-react";
@@ -135,15 +136,32 @@ export default function TaboryOffering({
             {current.description ?? category.summary}
           </p>
 
-          <a
-            href={current.registrationLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-6 inline-flex items-center gap-2 rounded-[10px] border-2 border-foreground bg-cta-green px-6 py-2.5 font-medium text-sm text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.45)]"
-          >
-            Registrovat se
-            <span aria-hidden="true" className="text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
-          </a>
+          {/*
+            Vedle registrace stojí odkaz na vlastní stránku tábora — klient
+            si ho přál pro rodiče, kteří se chtějí nejdřív dočíst podrobnosti
+            a teprve pak přihlásit. Tábor bez vlastní stránky tlačítko nemá.
+          */}
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <a
+              href={current.registrationLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 rounded-[10px] border-2 border-foreground bg-cta-green px-6 py-2.5 font-medium text-sm text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.45)]"
+            >
+              Registrovat se
+              <span aria-hidden="true" className="text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </a>
+
+            {current.slug && (
+              <Link
+                href={`/${current.slug}`}
+                className="group inline-flex items-center gap-2 rounded-[10px] border-2 border-foreground bg-white px-6 py-2.5 font-medium text-sm text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground hover:text-white"
+              >
+                Více informací
+                <span aria-hidden="true" className="text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </Link>
+            )}
+          </div>
         </motion.div>
       </div>
     </section>

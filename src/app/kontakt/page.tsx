@@ -7,7 +7,7 @@ import KontaktHero from "./KontaktHero";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Kontakt | Inlineškola.cz",
+  title: "Kontakt",
   description:
     "Máte dotazy? Napište nebo zavolejte. Kontaktní údaje, adresy a online formulář pro přihlášení do kurzů Inlineškola.cz.",
 };

@@ -9,6 +9,11 @@ import {
   slotyStranky,
 } from "@/lib/admin/stranky-spec";
 import { vytiahniYoutubeId } from "@/lib/youtube";
+import {
+  ulozPolozkuZoznamu,
+  type StavZoznamu,
+} from "@/lib/admin/zoznam-actions";
+import { vytvor, zmaz, zmenPoradie } from "@/lib/admin/content-actions";
 
 /*
   Ukladanie textov podstránok.
@@ -157,4 +162,85 @@ export async function zahodStranku(formData: FormData) {
   revalidatePath(`/admin/stranky/${slug}`);
   revalidatePath("/admin/stranky");
   revalidatePath("/admin");
+}
+
+/* ── Karty na podstránkách ───────────────────────────────────────────── */
+
+/*
+  Karty používají stejnou mechaniku jako ostatní seznamy, jen mají dva
+  rodičovské údaje místo jednoho: na které stránce jsou a jestli jde
+  o kartu, nebo o krok. Obojí projde přes kontrolu níž — ze stránky se
+  nedá poslat nic jiného.
+*/
+function rodicKarty(formData: FormData) {
+  const stranka = String(formData.get("stranka") ?? "");
+  const druh = String(formData.get("druh") ?? "");
+  if (!jeEditovatelnaStranka(stranka)) return null;
+  if (druh !== "karta" && druh !== "krok") return null;
+  return { stranka, druh };
+}
+
+function obnovKarty(stranka: string) {
+  revalidatePath(`/admin/stranky/${stranka}`);
+  revalidatePath("/admin/stranky");
+  revalidatePath("/admin");
+}
+
+export async function ulozKartu(
+  _prev: StavZoznamu,
+  formData: FormData,
+): Promise<StavZoznamu> {
+  await requireUser();
+  const rodic = rodicKarty(formData);
+  if (!rodic) return { error: "Neznámá stránka." };
+
+  const id = String(formData.get("id") ?? "");
+  const r = await ulozPolozkuZoznamu("page_cards", id, formData);
+  if (r.ok) obnovKarty(rodic.stranka);
+  return r;
+}
+
+export async function pridajKartu(formData: FormData) {
+  await requireUser();
+  const rodic = rodicKarty(formData);
+  if (!rodic) return;
+
+  const db = await createClient();
+  const { data: posledna } = await db
+    .from("page_cards")
+    .select("sort_order")
+    .eq("page_slug", rodic.stranka)
+    .eq("kind", rodic.druh)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  await vytvor("page_cards", {
+    page_slug: rodic.stranka,
+    kind: rodic.druh,
+    title: rodic.druh === "krok" ? "Nový krok" : "Nová karta",
+    text: "",
+    badge: "",
+    detail: "",
+    sort_order: ((posledna?.sort_order as number | undefined) ?? -1) + 1,
+  });
+  obnovKarty(rodic.stranka);
+}
+
+export async function zmazKartu(formData: FormData) {
+  await requireUser();
+  const rodic = rodicKarty(formData);
+  const id = String(formData.get("id") ?? "");
+  if (!rodic || !id) return;
+
+  await zmaz("page_cards", id);
+  obnovKarty(rodic.stranka);
+}
+
+/** Uloží nové pořadí po přetažení. */
+export async function zmenPoradieKariet(_zoznam: string, poradie: string[]) {
+  await requireUser();
+  await zmenPoradie("page_cards", poradie);
+  revalidatePath("/admin/stranky");
 }

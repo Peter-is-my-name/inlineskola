@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
 import { Field, Input, Textarea } from "@/components/admin/ui/Field";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 import { useToast } from "@/components/admin/ui/Toast";
 import type { AdminStranka } from "@/lib/admin/stranky";
 import { ulozStranku, type StavStranky } from "../actions";
@@ -105,24 +106,15 @@ export function StrankaForm({ stranka }: { stranka: AdminStranka }) {
                   error={chyba}
                   hint={slot.hint}
                 >
-                  {slot.typ === "odstavec" ? (
-                    <Textarea
-                      id={slot.name}
-                      name={slot.name}
-                      defaultValue={text}
-                      invalid={Boolean(chyba)}
-                      maxLength={slot.maxDlzka}
-                      rows={4}
-                    />
-                  ) : (
-                    <Input
-                      id={slot.name}
-                      name={slot.name}
-                      defaultValue={text}
-                      invalid={Boolean(chyba)}
-                      maxLength={slot.maxDlzka}
-                    />
-                  )}
+                  <PoleSPocitadlom
+                    id={slot.name}
+                    name={slot.name}
+                    defaultValue={text}
+                    invalid={Boolean(chyba)}
+                    max={slot.maxDlzka}
+                    viacriadkove={slot.typ === "odstavec"}
+                    rows={6}
+                  />
                 </Field>
               );
             })}

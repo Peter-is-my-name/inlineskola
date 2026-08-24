@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Individuální výuka | Inlineškola.cz",
+  title: "Individuální výuka",
   description: "Výuka bruslení přizpůsobená přesně vám. Termíny dle dohody, tempo dle vašich potřeb.",
 };
 

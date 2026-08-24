@@ -20,9 +20,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const detail = await getSportDetail(slug);
-  if (!detail) return { title: "Sport | Inlineškola.cz" };
+  if (!detail) return { title: "Sport" };
   return {
-    title: `${detail.title} | Inlineškola.cz`,
+    title: detail.title,
     description: detail.description,
   };
 }

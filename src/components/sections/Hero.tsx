@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
 
@@ -27,7 +28,18 @@ import { Play } from "lucide-react";
 
 const HERO_PHOTO = "/photos/hero-skatepark.jpg";
 
-export default function Hero() {
+export default function Hero({ videoId }: { videoId?: string }) {
+  /*
+    Tlačítko přehrání dřív nedělalo nic — na velké i mobilní variantě.
+    Teď se po kliknutí fotka vymění za přehrávač. Načítá se až po kliknutí,
+    aby se úvodní stránka nezdržovala stahováním přehrávače YouTube.
+
+    Každá varianta má vlastní stav. Obě jsou totiž v stránce zároveň (jedna
+    je jen skrytá stylem) — se společným stavem by se spustily obě naráz
+    a zvuk by hrál dvakrát přes sebe.
+  */
+  const [hrajeVelke, setHrajeVelke] = useState(false);
+  const [hrajeMale, setHrajeMale] = useState(false);
   const reduce = useReducedMotion();
 
   return (
@@ -144,21 +156,36 @@ export default function Hero() {
             }}
           >
             <div className="relative size-full overflow-hidden rounded-[28px] border-[12px] border-foreground bg-muted shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]">
-              <Image
-                src={HERO_PHOTO}
-                alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
-                fill
-                sizes="(min-width: 1024px) 918px, 100vw"
-                className="object-cover object-[center_30%]"
-                priority
-              />
-              <button
-                type="button"
-                aria-label="Přehrát ukázku"
-                className="absolute inset-0 m-auto inline-flex size-[110px] items-center justify-center rounded-full bg-brand-orange text-white border-[2px] border-foreground pulse-ring hover:scale-105 transition-transform"
-              >
-                <Play className="size-11 ml-2" fill="currentColor" />
-              </button>
+              {hrajeVelke && videoId ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                  title="Inlineškola.cz — ukázkové video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 size-full"
+                />
+              ) : (
+                <>
+                  <Image
+                    src={HERO_PHOTO}
+                    alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
+                    fill
+                    sizes="(min-width: 1024px) 918px, 100vw"
+                    className="object-cover object-[center_30%]"
+                    priority
+                  />
+                  {videoId && (
+                    <button
+                      type="button"
+                      onClick={() => setHrajeVelke(true)}
+                      aria-label="Přehrát ukázku"
+                      className="absolute inset-0 m-auto inline-flex size-[110px] items-center justify-center rounded-full bg-brand-orange text-white border-[2px] border-foreground pulse-ring hover:scale-105 transition-transform"
+                    >
+                      <Play className="size-11 ml-2" fill="currentColor" />
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           </motion.div>
 
@@ -248,21 +275,36 @@ export default function Hero() {
             className="relative mt-2 mx-auto w-full max-w-[320px] sm:max-w-[780px] overflow-visible"
           >
             <div className="relative w-full aspect-[330/410] sm:aspect-[16/10] overflow-hidden rounded-[28px] border-[2px] sm:border-[10px] border-foreground bg-muted shadow-[0_18px_44px_-24px_rgba(0,0,0,0.35)] sm:shadow-[0_28px_56px_-28px_rgba(0,0,0,0.4)]">
-              <Image
-                src={HERO_PHOTO}
-                alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
-                fill
-                sizes="(max-width:1024px) 320px, 320px"
-                className="object-cover object-[center_30%]"
-                priority
-              />
-              <button
-                type="button"
-                aria-label="Přehrát ukázku"
-                className="absolute inset-0 m-auto inline-flex size-[78px] sm:size-[104px] items-center justify-center rounded-full bg-brand-orange text-white border-[1.5px] sm:border-2 border-foreground pulse-ring"
-              >
-                <Play className="size-8 sm:size-11 ml-1 sm:ml-2" fill="currentColor" />
-              </button>
+              {hrajeMale && videoId ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                  title="Inlineškola.cz — ukázkové video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 size-full"
+                />
+              ) : (
+                <>
+                  <Image
+                    src={HERO_PHOTO}
+                    alt="Děti v helmách a chráničích na inline kurzu v pražském skateparku"
+                    fill
+                    sizes="(max-width:1024px) 320px, 320px"
+                    className="object-cover object-[center_30%]"
+                    priority
+                  />
+                  {videoId && (
+                    <button
+                      type="button"
+                      onClick={() => setHrajeMale(true)}
+                      aria-label="Přehrát ukázku"
+                      className="absolute inset-0 m-auto inline-flex size-[78px] sm:size-[104px] items-center justify-center rounded-full bg-brand-orange text-white border-[1.5px] sm:border-2 border-foreground pulse-ring"
+                    >
+                      <Play className="size-8 sm:size-11 ml-1 sm:ml-2" fill="currentColor" />
+                    </button>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Large orange skate icon overlapping photo top-right */}

@@ -45,7 +45,7 @@ export async function getSportDetail(
       `slug, label,
        sport_details ( pill_label, title, description, video_youtube_id, media ( public_url ) ),
        sport_topics ( label, tone, sort_order ),
-       sport_services ( label, sort_order,
+       sport_services ( label, description, sort_order,
          service_entries ( location, schedule, description, registration_url,
                            more_info_url, more_info_label, sort_order )
        )`,
@@ -69,6 +69,7 @@ export async function getSportDetail(
     sport_topics: { label: string; tone: TopicTone; sort_order: number }[];
     sport_services: {
       label: string;
+      description: string;
       sort_order: number;
       service_entries: {
         location: string;
@@ -97,6 +98,7 @@ export async function getSportDetail(
       .map((t) => ({ label: t.label, tone: t.tone })),
     services: [...(row.sport_services ?? [])].sort(bySort).map((s) => ({
       label: s.label,
+      description: s.description ?? "",
       entries: [...(s.service_entries ?? [])].sort(bySort).map((e) => ({
         location: e.location,
         schedule: e.schedule,

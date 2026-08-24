@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
-import { Field, Input, Textarea } from "@/components/admin/ui/Field";
+import { Field, Input } from "@/components/admin/ui/Field";
 import { useToast } from "@/components/admin/ui/Toast";
 import { MediaPicker } from "@/components/admin/media/MediaPicker";
 import type { Medium } from "@/lib/admin/media-typy";
@@ -14,6 +14,7 @@ import {
   nastavPosterSportu,
   type StavFormulara,
 } from "../actions";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 
 /*
   Úvodný blok stránky športu — štítok, nadpis, popis, obrázok a video.
@@ -80,12 +81,12 @@ export function UvodnyBlok({
           error={stav.chyby?.pill_label}
           hint="Krátké slovo v barevném štítku nad nadpisem, např. „Kroužky“."
         >
-          <Input
+          <PoleSPocitadlom
             id="pill_label"
             name="pill_label"
             defaultValue={detail.zobrazene.pillLabel}
             invalid={Boolean(stav.chyby?.pill_label)}
-            maxLength={80}
+            max={150}
             required
           />
         </Field>
@@ -97,12 +98,12 @@ export function UvodnyBlok({
           error={stav.chyby?.title}
           hint="Velký nadpis, který návštěvník uvidí jako první."
         >
-          <Input
+          <PoleSPocitadlom
             id="title"
             name="title"
             defaultValue={detail.zobrazene.title}
             invalid={Boolean(stav.chyby?.title)}
-            maxLength={200}
+            max={300}
             required
           />
         </Field>
@@ -114,14 +115,15 @@ export function UvodnyBlok({
           error={stav.chyby?.description}
           hint="Pár vět o tom, co se děti naučí a pro koho je kurz vhodný."
         >
-          <Textarea
+          <PoleSPocitadlom
             id="description"
             name="description"
             defaultValue={detail.zobrazene.description}
             invalid={Boolean(stav.chyby?.description)}
-            maxLength={4000}
+            max={12000}
             rows={5}
             required
+            viacriadkove
           />
         </Field>
 

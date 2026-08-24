@@ -64,11 +64,11 @@ const schemaSportu = z.object({
     .string()
     .trim()
     .min(2, "Název musí mít alespoň 2 znaky.")
-    .max(120, "Název je příliš dlouhý."),
+    .max(250, "Název je příliš dlouhý."),
   strip_label: z
     .string()
     .trim()
-    .max(80, "Krátký název je příliš dlouhý.")
+    .max(150, "Krátký název je příliš dlouhý.")
     .transform((v) => (v === "" ? null : v)),
 });
 
@@ -100,17 +100,17 @@ const schemaDetailu = z.object({
     .string()
     .trim()
     .min(2, "Štítek musí mít alespoň 2 znaky.")
-    .max(80, "Štítek je příliš dlouhý."),
+    .max(150, "Štítek je příliš dlouhý."),
   title: z
     .string()
     .trim()
     .min(3, "Nadpis musí mít alespoň 3 znaky.")
-    .max(200, "Nadpis je příliš dlouhý."),
+    .max(300, "Nadpis je příliš dlouhý."),
   description: z
     .string()
     .trim()
     .min(10, "Popis musí mít alespoň 10 znaků.")
-    .max(4000, "Popis je příliš dlouhý."),
+    .max(12000, "Popis je příliš dlouhý."),
   video_youtube_id: z
     .string()
     .trim()
@@ -175,7 +175,7 @@ const schemaCiela = z.object({
     .string()
     .trim()
     .min(2, "Text musí mít alespoň 2 znaky.")
-    .max(120, "Text je příliš dlouhý."),
+    .max(250, "Text je příliš dlouhý."),
 });
 
 export async function ulozCiel(
@@ -221,7 +221,9 @@ const schemaTypu = z.object({
     .string()
     .trim()
     .min(2, "Název musí mít alespoň 2 znaky.")
-    .max(160, "Název je příliš dlouhý."),
+    .max(300, "Název je příliš dlouhý."),
+  // Popis je nepovinný — u typu kurzu, který je zřejmý z názvu, nemusí být.
+  description: z.string().trim().max(8000, "Popis je příliš dlouhý."),
 });
 
 export async function ulozTypKurzu(
@@ -232,7 +234,10 @@ export async function ulozTypKurzu(
   const slug = String(formData.get("slug") ?? "");
   if (!id) return { error: "Chybí identifikátor záznamu." };
 
-  const v = schemaTypu.safeParse({ label: formData.get("label") });
+  const v = schemaTypu.safeParse({
+    label: formData.get("label"),
+    description: formData.get("description") ?? "",
+  });
   if (!v.success) return { chyby: chybyZo(v.error) };
 
   const r = await ulozKoncept("sport_services", id, v.data);
@@ -263,15 +268,15 @@ const schemaLokality = z.object({
     .string()
     .trim()
     .min(2, "Název místa musí mít alespoň 2 znaky.")
-    .max(200, "Název místa je příliš dlouhý."),
-  schedule: z.string().trim().max(400, "Termín je příliš dlouhý."),
-  description: z.string().trim().max(2000, "Popis je příliš dlouhý."),
+    .max(300, "Název místa je příliš dlouhý."),
+  schedule: z.string().trim().max(2000, "Termín je příliš dlouhý."),
+  description: z.string().trim().max(8000, "Popis je příliš dlouhý."),
   registration_url: odkaz,
   more_info_url: odkaz,
   more_info_label: z
     .string()
     .trim()
-    .max(120, "Text odkazu je příliš dlouhý.")
+    .max(250, "Text odkazu je příliš dlouhý.")
     .transform((v) => (v === "" ? null : v)),
 });
 

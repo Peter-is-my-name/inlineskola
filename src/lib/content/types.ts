@@ -36,6 +36,8 @@ export interface CourseEntry {
 
 export interface ServiceType {
   label: string;
+  /** Pár vět o tom, co typ kurzu obnáší. Prázdné = nic se nezobrazí. */
+  description: string;
   entries: CourseEntry[];
 }
 
@@ -56,6 +58,33 @@ export interface CampLocation {
   location: string;
   description?: string;
   registrationLink: string;
+  /** Adresa vlastní stránky tábora, bez lomítek. Prázdné = stránku nemá. */
+  slug?: string;
+}
+
+/** Vlastní stránka jednoho tábora. */
+export interface CampPage {
+  slug: string;
+  location: string;
+  /** Zaměření, pod které tábor patří — pro drobečky a barvu stránky. */
+  categoryKey: string;
+  categoryLabel: string;
+  categoryEmoji: string;
+  /** Popis celého zaměření — použije se, když tábor nemá vlastní úvod. */
+  categorySummary: string;
+  priceFrom: string;
+  ageRange: string;
+  registrationLink: string;
+  description: string;
+  intro: string;
+  activities: string[];
+  venueShort: string;
+  venueDescription: string;
+  dayProgram: string[];
+  schedule: string;
+  priceNote: string;
+  reasons: string[];
+  supportNote: string;
 }
 
 export interface CampCategory {

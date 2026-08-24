@@ -8,7 +8,7 @@ import { getGalleryCategories } from "@/lib/content/gallery";
 import { getSocials } from "@/lib/content/settings";
 
 export const metadata: Metadata = {
-  title: "Fotogalerie | Inlineškola.cz",
+  title: "Fotogalerie",
   description: "Fotogalerie z kurzů, táborů a sportovních akcí Inlineškola.cz.",
 };
 

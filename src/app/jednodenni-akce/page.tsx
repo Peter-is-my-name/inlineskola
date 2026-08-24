@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Jednodenní akce | Inlineškola.cz",
+  title: "Jednodenní akce",
   description: "Jednodenní campy, závody, teambuildingy a narozeninové oslavy na bruslích v Praze.",
 };
 

@@ -8,7 +8,7 @@ import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { getContact, getLegalEntities } from "@/lib/content/settings";
 
 export const metadata: Metadata = {
-  title: "Zásady ochrany osobních údajů | Inlineškola.cz",
+  title: "Zásady ochrany osobních údajů",
   description:
     "Jak Inlineškola.cz nakládá s osobními údaji účastníků kurzů, táborů a návštěvníků webu podle nařízení GDPR.",
 };

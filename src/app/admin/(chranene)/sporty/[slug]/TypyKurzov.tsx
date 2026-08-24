@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
-import { Field, Input, Textarea } from "@/components/admin/ui/Field";
+import { Field, Input } from "@/components/admin/ui/Field";
 import { ConfirmSubmit } from "@/components/admin/ui/ConfirmSubmit";
 import { StatusBadge } from "@/components/admin/ui/Panel";
 import { useToast } from "@/components/admin/ui/Toast";
@@ -28,6 +28,7 @@ import {
   zmenPoradieZaznamov,
   type StavFormulara,
 } from "../actions";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 
 /*
   Typy kurzů a lokality.
@@ -144,6 +145,8 @@ function TypKurzu({ typ, slug }: { typ: AdminTypKurzu; slug: string }) {
         )}
       </header>
 
+      <PopisTypu typ={typ} slug={slug} />
+
       <div className="space-y-2 p-4" ref={kontajner} {...handlery}>
         {zoradene.map((l) => (
           <Lokalita
@@ -166,6 +169,67 @@ function TypKurzu({ typ, slug }: { typ: AdminTypKurzu; slug: string }) {
         </form>
       </div>
     </section>
+  );
+}
+
+/*
+  Základní popis typu kurzu.
+
+  Na webu stojí mezi záložkami typů a výběrem lokality — klient si přál,
+  aby návštěvník po kliknutí na „Jednodenní campy“ hned věděl, o co jde.
+  Prázdné pole znamená, že se na webu nic nezobrazí.
+*/
+function PopisTypu({ typ, slug }: { typ: AdminTypKurzu; slug: string }) {
+  const [stav, formAction, pending] = useActionState<StavFormulara, FormData>(
+    ulozTypKurzu,
+    {},
+  );
+  const { show } = useToast();
+
+  useEffect(() => {
+    if (stav.ok) show("Uloženo jako koncept");
+    if (stav.error) show(stav.error, "error");
+  }, [stav, show]);
+
+  return (
+    <form
+      action={formAction}
+      className="border-b-[1.5px] border-foreground/10 bg-background/60 px-4 py-4"
+    >
+      <input type="hidden" name="id" value={typ.id} />
+      <input type="hidden" name="slug" value={slug} />
+      {/* Název se posílá s sebou, aby se uložením popisu nepřepsal. */}
+      <input type="hidden" name="label" value={typ.zobrazenyLabel} />
+
+      <Field
+        label="Základní popis"
+        htmlFor={`description-${typ.id}`}
+        error={stav.chyby?.description}
+        hint="Pár vět o tom, co tenhle typ kurzu obnáší. Na webu se ukáže hned pod záložkami, nad výběrem lokality. Prázdné pole = nic se nezobrazí."
+      >
+        <PoleSPocitadlom
+          id={`description-${typ.id}`}
+          name="description"
+          defaultValue={typ.description}
+          invalid={Boolean(stav.chyby?.description)}
+          max={8000}
+          viacriadkove
+          rows={4}
+          placeholder="Např. Jednodenní campy jsou intenzivní soustředění pro děti od 6 let…"
+        />
+      </Field>
+
+      <Button
+        type="submit"
+        variant="secondary"
+        size="sm"
+        disabled={pending}
+        className="mt-3"
+      >
+        <Save className="size-3.5" />
+        {pending ? "Ukládám…" : "Uložit popis"}
+      </Button>
+    </form>
   );
 }
 
@@ -274,12 +338,12 @@ function FormaLokality({
           required
           error={stav.chyby?.location}
         >
-          <Input
+          <PoleSPocitadlom
             id={`location-${l.id}`}
             name="location"
             defaultValue={z.location}
             invalid={Boolean(stav.chyby?.location)}
-            maxLength={200}
+            max={300}
             required
           />
         </Field>
@@ -290,12 +354,12 @@ function FormaLokality({
           error={stav.chyby?.schedule}
           hint="Např. „Úterý 16:00–17:00 · 2 900 Kč / pololetí“."
         >
-          <Input
+          <PoleSPocitadlom
             id={`schedule-${l.id}`}
             name="schedule"
             defaultValue={z.schedule}
             invalid={Boolean(stav.chyby?.schedule)}
-            maxLength={400}
+            max={2000}
           />
         </Field>
       </div>
@@ -306,14 +370,15 @@ function FormaLokality({
         error={stav.chyby?.description}
         hint="Nepovinné. Pro koho je kurz vhodný, kde přesně se sraz koná."
       >
-        <Textarea
+        <PoleSPocitadlom
           id={`description-${l.id}`}
           name="description"
           defaultValue={z.description}
           invalid={Boolean(stav.chyby?.description)}
-          maxLength={2000}
+          max={8000}
           rows={3}
-        />
+            viacriadkove
+          />
       </Field>
 
       <Field
@@ -354,12 +419,12 @@ function FormaLokality({
           htmlFor={`more_info_label-${l.id}`}
           error={stav.chyby?.more_info_label}
         >
-          <Input
+          <PoleSPocitadlom
             id={`more_info_label-${l.id}`}
             name="more_info_label"
             defaultValue={z.moreInfoLabel ?? ""}
             invalid={Boolean(stav.chyby?.more_info_label)}
-            maxLength={120}
+            max={250}
             placeholder="Více informací"
           />
         </Field>
@@ -430,11 +495,16 @@ function FormaTypu({
     <form action={formAction} className="flex w-full items-center gap-1.5">
       <input type="hidden" name="id" value={typ.id} />
       <input type="hidden" name="slug" value={slug} />
-      <Input
+      {/*
+        Ukládá se celý koncept typu kurzu naráz. Bez tohohle pole by
+        přejmenování smazalo rozepsaný popis.
+      */}
+      <input type="hidden" name="description" value={typ.description} />
+      <PoleSPocitadlom
         name="label"
         defaultValue={typ.zobrazenyLabel}
         invalid={Boolean(stav.chyby?.label)}
-        maxLength={160}
+        max={300}
         autoFocus
         aria-label="Název typu kurzu"
         required

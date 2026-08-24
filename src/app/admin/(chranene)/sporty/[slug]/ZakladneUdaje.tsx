@@ -3,10 +3,11 @@
 import { useActionState, useEffect } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
-import { Field, Input } from "@/components/admin/ui/Field";
+import { Field } from "@/components/admin/ui/Field";
 import { useToast } from "@/components/admin/ui/Toast";
 import { ulozSport, type StavFormulara } from "../actions";
 import type { AdminSportDetail } from "@/lib/admin/sports";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 
 export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
   const [stav, formAction, pending] = useActionState<StavFormulara, FormData>(
@@ -33,12 +34,12 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
           error={stav.chyby?.label}
           hint="Celý název. Použije se v patičce webu a v seznamech sportů."
         >
-          <Input
+          <PoleSPocitadlom
             id="label"
             name="label"
             defaultValue={sport.zobrazene.label}
             invalid={Boolean(stav.chyby?.label)}
-            maxLength={120}
+            max={250}
             required
           />
         </Field>
@@ -49,12 +50,12 @@ export function ZakladneUdaje({ sport }: { sport: AdminSportDetail }) {
           error={stav.chyby?.strip_label}
           hint="Tohle je to, co uvidíte na dlaždicích nahoře a v menu. Když ho smažete, použije se celý název."
         >
-          <Input
+          <PoleSPocitadlom
             id="strip_label"
             name="strip_label"
             defaultValue={sport.zobrazene.stripLabel ?? ""}
             invalid={Boolean(stav.chyby?.strip_label)}
-            maxLength={80}
+            max={150}
             placeholder={sport.zobrazene.label}
           />
         </Field>

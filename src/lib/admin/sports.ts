@@ -37,6 +37,8 @@ export type AdminLokalita = {
 export type AdminTypKurzu = {
   id: string;
   label: string;
+  /** Základní popis typu kurzu — na webu stojí mezi záložkami a lokalitami. */
+  description: string;
   sortOrder: number;
   isPublished: boolean;
   maKoncept: boolean;
@@ -186,7 +188,7 @@ export async function getAdminSport(
        sport_details ( id, pill_label, title, description, poster_media_id, video_youtube_id, draft,
          media ( public_url ) ),
        sport_topics ( id, label, tone, sort_order, draft, deleted_at ),
-       sport_services ( id, label, sort_order, is_published, draft, deleted_at,
+       sport_services ( id, label, description, sort_order, is_published, draft, deleted_at,
          service_entries ( id, location, schedule, description, registration_url,
            more_info_url, more_info_label, sort_order, is_published, draft, deleted_at ) )`,
     )
@@ -228,6 +230,7 @@ export async function getAdminSport(
     sport_services: {
       id: string;
       label: string;
+      description: string;
       sort_order: number;
       is_published: boolean;
       draft: Draft;
@@ -256,6 +259,7 @@ export async function getAdminSport(
     .map((s) => ({
       id: s.id,
       label: s.label,
+      description: zKonceptu(s.draft, "description", s.description ?? ""),
       sortOrder: s.sort_order,
       isPublished: s.is_published,
       maKoncept: maDraft(s.draft),

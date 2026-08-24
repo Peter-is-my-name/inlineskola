@@ -74,7 +74,7 @@ async function main() {
       `slug, label, strip_label,
        sport_details ( pill_label, title, description, video_youtube_id ),
        sport_topics ( label, deleted_at ),
-       sport_services ( label, deleted_at,
+       sport_services ( label, description, deleted_at,
          service_entries ( location, schedule, description, registration_url, deleted_at ) )`,
     )
     .is("deleted_at", null)
@@ -105,6 +105,7 @@ async function main() {
 
     type Sluzba = {
       label: string;
+      description: string;
       deleted_at: string | null;
       service_entries: {
         location: string;
@@ -117,6 +118,14 @@ async function main() {
     for (const sv of (s.sport_services ?? []) as Sluzba[]) {
       if (sv.deleted_at) continue;
       await skontroluj(kde, "Typ kurzu", sv.label, cesta);
+      /*
+        Popis typu kurzu se ukáže až po kliknutí na jeho záložku, takže
+        v prvním vykreslení stránky je jen u toho prvního. Kontrolujeme
+        proto jen ten — u ostatních by hlásil chybu, která žádná není.
+      */
+      if (sv === (s.sport_services ?? [])[0]) {
+        await skontroluj(kde, "Popis typu kurzu", sv.description, cesta);
+      }
       for (const e of sv.service_entries ?? []) {
         if (e.deleted_at) continue;
         await skontroluj(kde, "Lokalita — místo", e.location, cesta);

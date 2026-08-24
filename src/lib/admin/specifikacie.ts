@@ -5,7 +5,7 @@
   formulár v prehliadači aj kontrola na serveri, takže sa nemôžu rozísť —
   a hlavne: server nikdy neprijme stĺpec, ktorý tu nie je uvedený.
 */
-export type TypPola = "text" | "textarea" | "url" | "emoji";
+export type TypPola = "text" | "textarea" | "url" | "emoji" | "slug";
 
 export type Pole = {
   name: string;
@@ -100,16 +100,94 @@ const ZOZNAMY = {
       },
       {
         name: "description",
-        label: "Popis",
+        label: "Krátký popis",
         typ: "textarea",
-        maxDlzka: 2000,
+        maxDlzka: 8000,
         cezCeluSirku: true,
-        hint: "Nepovinné. Kde přesně je sraz, co si vzít s sebou.",
+        hint: "Zobrazuje se na přehledu táborů po výběru lokality. Kde přesně je sraz, co si vzít s sebou.",
       },
       url(
         "Odkaz na přihlášku",
         "Bez odkazu se u lokality nezobrazí tlačítko na přihlášení.",
       ),
+      {
+        name: "slug",
+        label: "Adresa vlastní stránky",
+        typ: "slug",
+        maxDlzka: 200,
+        cezCeluSirku: true,
+        placeholder: "inline-primestsky-tabor-cerny-most",
+        hint: "Adresa stránky tohoto tábora. Většina adres je převzatá ze starého webu — měňte je jen když víte proč, jinak přestanou fungovat odkazy z Googlu a z letáků. Prázdné = tábor vlastní stránku mít nebude.",
+      },
+      {
+        name: "intro",
+        label: "Úvodní text stránky",
+        typ: "textarea",
+        maxDlzka: 8000,
+        cezCeluSirku: true,
+        hint: "První, co rodič na stránce tábora přečte. Prázdný řádek oddělí odstavce.",
+      },
+      {
+        name: "venue_short",
+        label: "Kde to je",
+        maxDlzka: 300,
+        placeholder: "Praha – Černý Most – Plechárna",
+        hint: "Jednou větou. Ukáže se hned pod nadpisem.",
+      },
+      {
+        name: "price_note",
+        label: "Cena tohoto tábora",
+        maxDlzka: 2000,
+        placeholder: "4 300 Kč",
+        hint: "Přepíše orientační cenu zaměření. Prázdné = použije se cena zaměření.",
+      },
+      {
+        name: "activities",
+        label: "Co se na táboře dělá",
+        typ: "textarea",
+        maxDlzka: 8000,
+        cezCeluSirku: true,
+        hint: "Jeden řádek = jedna odrážka.",
+      },
+      {
+        name: "day_program",
+        label: "Denní program",
+        typ: "textarea",
+        maxDlzka: 8000,
+        cezCeluSirku: true,
+        hint: "Jeden řádek = jedna položka. Prázdné = ukáže se společný program táborů.",
+      },
+      {
+        name: "schedule",
+        label: "Termíny",
+        typ: "textarea",
+        maxDlzka: 4000,
+        cezCeluSirku: true,
+        hint: "Jeden řádek = jeden termín, například 6.–10. 7. 2026.",
+      },
+      {
+        name: "venue_description",
+        label: "Popis lokality",
+        typ: "textarea",
+        maxDlzka: 8000,
+        cezCeluSirku: true,
+        hint: "Jak to na místě vypadá — hřiště, stezky, zázemí, kde se obědvá.",
+      },
+      {
+        name: "reasons",
+        label: "Proč se zúčastnit",
+        typ: "textarea",
+        maxDlzka: 8000,
+        cezCeluSirku: true,
+        hint: "Jeden řádek = jedna odrážka.",
+      },
+      {
+        name: "support_note",
+        label: "Poznámka o podpoře",
+        maxDlzka: 300,
+        cezCeluSirku: true,
+        placeholder: "Tábor je podporován MČ Praha 14.",
+      },
     ],
     predvolene: { location: "Nová lokalita", description: "" },
   },
@@ -242,6 +320,43 @@ const ZOZNAMY = {
       },
     ],
     predvolene: { title: "Nové album", url: "" },
+  },
+  page_cards: {
+    tabulka: "page_cards",
+    jednotne: "kartu",
+    nadpis: "title",
+    podnadpis: "text",
+    polia: [
+      {
+        name: "badge",
+        label: "Značka",
+        typ: "emoji",
+        maxDlzka: 20,
+        hint: "Emoji u karty, nebo pořadové číslo u kroku.",
+      },
+      {
+        name: "title",
+        label: "Nadpis karty",
+        povinne: true,
+        minDlzka: 2,
+        maxDlzka: 300,
+      },
+      {
+        name: "text",
+        label: "Text karty",
+        typ: "textarea",
+        maxDlzka: 4000,
+        cezCeluSirku: true,
+      },
+      {
+        name: "detail",
+        label: "Poznámka pod textem",
+        maxDlzka: 300,
+        placeholder: "od 8 dětí",
+        hint: "Nepovinné. Drobný údaj pod textem karty.",
+      },
+    ],
+    predvolene: { title: "Nová karta", text: "", badge: "", detail: "" },
   },
 } satisfies Record<string, SpecifikaciaZoznamu>;
 

@@ -245,6 +245,37 @@ function SportOffering({ detail }: Props) {
           })}
         </div>
 
+        {/*
+          Popis vybraného typu kurzu.
+
+          Klient si ho přál mezi záložkami a výběrem lokality: kdo klikne
+          na „Jednodenní campy", má hned vědět, o co jde, a ne až u výběru
+          místa. Prázdný popis se nezobrazuje, aby stránka nemusela mít
+          text jen proto, že tu je místo.
+        */}
+        {service.description.trim() && (
+          <motion.div
+            key={service.label}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="mx-auto mt-7 max-w-[760px]"
+          >
+            {service.description
+              .split(/\n\s*\n/)
+              .map((o) => o.trim())
+              .filter(Boolean)
+              .map((o, i) => (
+                <p
+                  key={i}
+                  className="text-[15px] sm:text-[16.5px] leading-relaxed text-muted-foreground first:mt-0 mt-3"
+                >
+                  {o}
+                </p>
+              ))}
+          </motion.div>
+        )}
+
         {/* Step 2 — location (only when the course type has more than one) */}
         {hasMultipleLocations && (
           <>

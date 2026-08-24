@@ -7,6 +7,7 @@ import { Mail } from "lucide-react";
 import { SectionPill } from "@/components/ui/SectionPill";
 import { odesliKontakt, type StavKontaktu } from "@/app/actions/kontakt";
 import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
+import Link from "next/link";
 
 
 interface ContactFormSectionProps {
@@ -145,12 +146,12 @@ export default function ContactFormSection({
               />
               <label htmlFor="souhlas">
                 Souhlasím se{" "}
-                <a
+                <Link
                   href="/zasady-ochrany-osobnich-udaju"
                   className="underline underline-offset-2 hover:text-foreground"
                 >
                   zpracováním osobních údajů
-                </a>
+                </Link>
                 .
               </label>
             </div>

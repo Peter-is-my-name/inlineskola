@@ -10,7 +10,7 @@ import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { SectionLead } from "@/components/ui/SectionLead";
 
 export const metadata: Metadata = {
-  title: "Organizace | Inlineškola.cz",
+  title: "Organizace",
   description: "Jsme sportovní škola s tradicí od roku 2012. Poznajte náš tým, naše hodnoty a jak se k nám přidat.",
 };
 

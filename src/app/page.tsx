@@ -2,18 +2,23 @@ import Navbar from "@/components/layout/Navbar";
 import { SportNav } from "@/components/layout/SportNav";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
+import { getTextyStranky } from "@/lib/content/pages";
 import ActivitiesBento from "@/components/sections/ActivitiesBento";
 import GalleryStrip from "@/components/sections/GalleryStrip";
 import ContactFormSection from "@/components/sections/ContactFormSection";
 import CTABanner from "@/components/sections/CTABanner";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getTextyStranky("home");
+  // Bez videa se ukáže jen fotka — tlačítko, které nic nepřehraje, tam nepatří.
+  const video = t.text("video", "") || undefined;
+
   return (
     <>
       <Navbar />
       <main className="pt-[72px] lg:pt-[80px]">
         <SportNav />
-        <Hero />
+        <Hero videoId={video} />
         <ActivitiesBento />
         <GalleryStrip />
         <ContactFormSection zdroj="/" />

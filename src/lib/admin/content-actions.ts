@@ -35,6 +35,7 @@ export const EDITOVATELNE = {
   gallery_categories: { tag: TAGS.gallery, nazov: "Kategorie galerie", cesta: "/admin/galerie" },
   gallery_albums: { tag: TAGS.gallery, nazov: "Album", cesta: "/admin/galerie" },
   pages: { tag: TAGS.pages, nazov: "Stránka", cesta: "/admin/stranky" },
+  page_cards: { tag: TAGS.pages, nazov: "Karta na stránce", cesta: "/admin/stranky" },
 } as const;
 
 export type EditovatelnaTabulka = keyof typeof EDITOVATELNE;

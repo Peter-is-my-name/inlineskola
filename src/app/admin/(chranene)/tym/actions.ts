@@ -26,11 +26,11 @@ const schemaClena = z.object({
     .string()
     .trim()
     .min(2, "Jméno musí mít alespoň 2 znaky.")
-    .max(160, "Jméno je příliš dlouhé."),
+    .max(300, "Jméno je příliš dlouhé."),
   bio: z
     .string()
     .trim()
-    .max(4000, "Popis je příliš dlouhý (max 4000 znaků).")
+    .max(12000, "Popis je příliš dlouhý (max 12000 znaků).")
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
 });

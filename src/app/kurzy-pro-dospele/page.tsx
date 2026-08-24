@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Kurzy pro dospělé | Inlineškola.cz",
+  title: "Kurzy pro dospělé",
   description: "Kurzy inline bruslení pro dospělé všech úrovní. Učíme ve vašem tempu, v příjemné atmosféře.",
 };
 

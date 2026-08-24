@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Připoj se k nám | Inlineškola.cz",
+  title: "Připoj se k nám",
   description:
     "Hledáme nové instruktory pro letní příměstské tábory — inline bruslení, cyklistiku, kanoistiku, paddleboardy a freestyle koloběžky. Přidej se k našemu týmu.",
 };

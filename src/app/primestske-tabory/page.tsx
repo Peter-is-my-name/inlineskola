@@ -15,7 +15,7 @@ import { getTextyStranky } from "@/lib/content/pages";
 import { FotogalerieStrip } from "@/components/sections/FotogalerieStrip";
 
 export const metadata: Metadata = {
-  title: "Příměstské tábory | Inlineškola.cz",
+  title: "Příměstské tábory",
   description:
     "Sportovní příměstské tábory se zaměřením na inline bruslení, cyklistiku, vodácké sporty, multisport, freestyle koloběžky i vícedenní pobytové tábory — po celé Praze a okolí.",
 };

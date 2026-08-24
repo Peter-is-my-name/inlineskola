@@ -8,7 +8,7 @@ import { HighlightedHeading } from "@/components/ui/HighlightedHeading";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Všeobecné podmínky | Inlineškola.cz",
+  title: "Všeobecné podmínky",
   description: "Všeobecné obchodní podmínky a storno podmínky pro kurzy, tábory a akce Inlineškola.cz.",
 };
 

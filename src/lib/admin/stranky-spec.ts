@@ -32,27 +32,155 @@ export type SpecStranky = {
   cesta: string;
   popis: string;
   sekcie: SekciaStranky[];
+  /**
+   * Stránka má i seznam karet (tabulka `page_cards`). Editor je pak
+   * ukáže pod texty.
+   */
+  karty?: { karta?: string; krok?: string };
 };
+
+/*
+  Podstránky „Dále nabízíme" mají všechny stejnou stavbu: štítek, nadpis,
+  úvod, karty, pod nimi buď kroky, nebo odrážky, žlutý rámeček s údaji a
+  tlačítko. Popis stavby je proto jeden a liší se jen popisky.
+*/
+const daleNabizime = (opts: {
+  kartyLabel: string;
+  krokyLabel?: string;
+  odrazkyLabel?: string;
+}): SekciaStranky[] => [
+  {
+    nadpis: "Úvod",
+    sloty: [
+      { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 150 },
+      { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
+      {
+        name: "lead",
+        label: "Úvodní odstavec",
+        typ: "odstavec",
+        maxDlzka: 5000,
+        hint: "První, co návštěvník přečte.",
+      },
+    ],
+  },
+  {
+    nadpis: "Nadpisy sekcí",
+    popis: "Samotný obsah karet se upravuje níž.",
+    sloty: [
+      {
+        name: "cards_heading",
+        label: `Nadpis nad ${opts.kartyLabel}`,
+        typ: "text",
+        maxDlzka: 300,
+      },
+      ...(opts.krokyLabel
+        ? [
+            {
+              name: "steps_heading",
+              label: `Nadpis nad ${opts.krokyLabel}`,
+              typ: "text" as const,
+              maxDlzka: 300,
+            },
+          ]
+        : []),
+      ...(opts.odrazkyLabel
+        ? [
+            {
+              name: "bullets_heading",
+              label: `Nadpis nad ${opts.odrazkyLabel}`,
+              typ: "text" as const,
+              maxDlzka: 300,
+            },
+            {
+              name: "bullets",
+              label: opts.odrazkyLabel,
+              typ: "zoznam" as const,
+              hint: "Jeden bod na vlastní řádek.",
+            },
+          ]
+        : []),
+      {
+        name: "info_heading",
+        label: "Nadpis nad žlutým rámečkem",
+        typ: "text",
+        maxDlzka: 300,
+        hint: "Nechte prázdné, pokud rámeček nadpis mít nemá.",
+      },
+      {
+        name: "info",
+        label: "Údaje ve žlutém rámečku",
+        typ: "zoznam",
+        hint: "Jeden údaj na řádek. Text před dvojtečkou se sám zvýrazní — například „Platnost: 12 měsíců“.",
+      },
+    ],
+  },
+  {
+    nadpis: "Tlačítko a vyhledávače",
+    sloty: [
+      {
+        name: "cta_label",
+        label: "Text tlačítka dole",
+        typ: "text",
+        maxDlzka: 150,
+      },
+      {
+        name: "meta_title",
+        label: "Název ve výsledcích vyhledávání",
+        typ: "text",
+        maxDlzka: 300,
+        hint: "Za název se sám doplní „| Inlineškola.cz“.",
+      },
+      {
+        name: "meta_description",
+        label: "Popis ve výsledcích vyhledávání",
+        typ: "odstavec",
+        maxDlzka: 400,
+        hint: "Dvě věty, které Google ukáže pod odkazem.",
+      },
+    ],
+  },
+];
 
 const nadpisALead = (kdePopis: string): Slot[] => [
   {
     name: "pill",
     label: "Štítek nad nadpisem",
     typ: "text",
-    maxDlzka: 80,
+    maxDlzka: 150,
     hint: "Krátké slovo v barevném rámečku.",
   },
-  { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
+  { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
   {
     name: "lead",
     label: "Úvodní odstavec",
     typ: "odstavec",
-    maxDlzka: 800,
+    maxDlzka: 5000,
     hint: kdePopis,
   },
 ];
 
 export const STRANKY: SpecStranky[] = [
+  {
+    slug: "home",
+    nazov: "Úvodní stránka",
+    cesta: "/",
+    popis: "Video v horní části úvodní stránky.",
+    sekcie: [
+      {
+        nadpis: "Video",
+        popis: "Ostatní texty úvodní stránky jsou zatím součástí návrhu.",
+        sloty: [
+          {
+            name: "video",
+            label: "Video z YouTube",
+            typ: "video",
+            hint: "Vložte odkaz na video. Bez něj se ukáže jen fotka bez tlačítka přehrání.",
+          },
+        ],
+      },
+    ],
+  },
+
   {
     slug: "primestske-tabory",
     nazov: "Příměstské tábory",
@@ -62,8 +190,8 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Úvod",
         sloty: [
-          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
-          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 150 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
           {
             name: "video",
             label: "Video z YouTube",
@@ -74,7 +202,7 @@ export const STRANKY: SpecStranky[] = [
             name: "lead",
             label: "Úvodní text",
             typ: "odstavec",
-            maxDlzka: 1600,
+            maxDlzka: 8000,
             hint: "Zobrazuje se pod videem. Prázdný řádek oddělí odstavce.",
           },
         ],
@@ -83,23 +211,23 @@ export const STRANKY: SpecStranky[] = [
         nadpis: "Nadpisy sekcí",
         popis: "Pořadí sekcí je dané, měnit jde jen jejich nadpisy.",
         sloty: [
-          { name: "offering_heading", label: "Zaměření a lokality", typ: "text", maxDlzka: 200 },
-          { name: "why_heading", label: "Proč naše tábory", typ: "text", maxDlzka: 200 },
-          { name: "schedule_heading", label: "Jak vypadá den", typ: "text", maxDlzka: 200 },
+          { name: "offering_heading", label: "Zaměření a lokality", typ: "text", maxDlzka: 300 },
+          { name: "why_heading", label: "Proč naše tábory", typ: "text", maxDlzka: 300 },
+          { name: "schedule_heading", label: "Jak vypadá den", typ: "text", maxDlzka: 300 },
           {
             name: "schedule_note",
             label: "Poznámka pod programem",
             typ: "odstavec",
-            maxDlzka: 400,
+            maxDlzka: 2000,
           },
-          { name: "price_heading", label: "Co je v ceně", typ: "text", maxDlzka: 200 },
-          { name: "testimonials_heading", label: "Co říkají rodiče", typ: "text", maxDlzka: 200 },
-          { name: "gallery_heading", label: "Fotogalerie", typ: "text", maxDlzka: 200 },
+          { name: "price_heading", label: "Co je v ceně", typ: "text", maxDlzka: 300 },
+          { name: "testimonials_heading", label: "Co říkají rodiče", typ: "text", maxDlzka: 300 },
+          { name: "gallery_heading", label: "Fotogalerie", typ: "text", maxDlzka: 300 },
           {
             name: "gallery_lead",
             label: "Text u fotogalerie",
             typ: "odstavec",
-            maxDlzka: 600,
+            maxDlzka: 3000,
           },
         ],
       },
@@ -120,7 +248,7 @@ export const STRANKY: SpecStranky[] = [
         nadpis: "Co nabízíme",
         popis: "Jeden řádek = jedna odrážka.",
         sloty: [
-          { name: "offers_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 160 },
+          { name: "offers_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 300 },
           {
             name: "offers",
             label: "Seznam toho, co nabízíte",
@@ -137,7 +265,7 @@ export const STRANKY: SpecStranky[] = [
             name: "expectations_heading",
             label: "Nadpis sekce",
             typ: "text",
-            maxDlzka: 160,
+            maxDlzka: 300,
           },
           {
             name: "expectations",
@@ -150,28 +278,28 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Jak se přihlásit",
         sloty: [
-          { name: "steps_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 160 },
+          { name: "steps_heading", label: "Nadpis sekce", typ: "text", maxDlzka: 300 },
           {
             name: "step1_title",
             label: "1. krok — nadpis",
             typ: "text",
-            maxDlzka: 120,
+            maxDlzka: 250,
           },
-          { name: "step1_text", label: "1. krok — text", typ: "odstavec", maxDlzka: 1200 },
+          { name: "step1_text", label: "1. krok — text", typ: "odstavec", maxDlzka: 5000 },
           {
             name: "step2_title",
             label: "2. krok — nadpis",
             typ: "text",
-            maxDlzka: 120,
+            maxDlzka: 250,
           },
-          { name: "step2_text", label: "2. krok — text", typ: "odstavec", maxDlzka: 1200 },
+          { name: "step2_text", label: "2. krok — text", typ: "odstavec", maxDlzka: 5000 },
           {
             name: "step3_title",
             label: "3. krok — nadpis",
             typ: "text",
-            maxDlzka: 120,
+            maxDlzka: 250,
           },
-          { name: "step3_text", label: "3. krok — text", typ: "odstavec", maxDlzka: 1200 },
+          { name: "step3_text", label: "3. krok — text", typ: "odstavec", maxDlzka: 5000 },
         ],
       },
     ],
@@ -186,8 +314,8 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Úvod",
         sloty: [
-          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
-          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 150 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
         ],
       },
       {
@@ -198,13 +326,13 @@ export const STRANKY: SpecStranky[] = [
             name: "form_heading",
             label: "Nadpis u formuláře",
             typ: "text",
-            maxDlzka: 160,
+            maxDlzka: 300,
           },
           {
             name: "form_note",
             label: "Text pod nadpisem",
             typ: "odstavec",
-            maxDlzka: 1200,
+            maxDlzka: 5000,
           },
         ],
       },
@@ -262,6 +390,128 @@ export const STRANKY: SpecStranky[] = [
   },
 
   {
+    slug: "dale-nabizime",
+    nazov: "Dále nabízíme — rozcestník",
+    cesta: "/dale-nabizime",
+    popis: "Úvod rozcestníku. Karty se skládají z textů jednotlivých stránek.",
+    sekcie: [
+      {
+        nadpis: "Úvod",
+        popis: "Nadpisy a popisky na kartách se berou z jednotlivých stránek — upravují se tam.",
+        sloty: [
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 150 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
+          {
+            name: "lead",
+            label: "Úvodní odstavec",
+            typ: "odstavec",
+            maxDlzka: 5000,
+          },
+        ],
+      },
+      {
+        nadpis: "Pro vyhledávače",
+        sloty: [
+          {
+            name: "meta_title",
+            label: "Název ve výsledcích vyhledávání",
+            typ: "text",
+            maxDlzka: 300,
+            hint: "Za název se sám doplní „| Inlineškola.cz“.",
+          },
+          {
+            name: "meta_description",
+            label: "Popis ve výsledcích vyhledávání",
+            typ: "odstavec",
+            maxDlzka: 400,
+          },
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: "dale-nabizime/bruslirna",
+    nazov: "Bruslírna",
+    cesta: "/dale-nabizime/bruslirna",
+    popis: "Krytá bruslírna — co nabízí a praktické informace.",
+    sekcie: daleNabizime({ kartyLabel: "kartami „Co nabízíme“" }),
+    karty: { karta: "Co nabízíme" },
+  },
+
+  {
+    slug: "dale-nabizime/darkove-poukazky",
+    nazov: "Dárkové poukázky",
+    cesta: "/dale-nabizime/darkove-poukazky",
+    popis: "Typy poukázek a jak je získat.",
+    sekcie: daleNabizime({
+      kartyLabel: "typy poukázek",
+      krokyLabel: "kroky „Jak poukázku získat“",
+    }),
+    karty: { karta: "Typy poukázek", krok: "Jak poukázku získat" },
+  },
+
+  {
+    slug: "dale-nabizime/firemni-akce",
+    nazov: "Firemní akce",
+    cesta: "/dale-nabizime/firemni-akce",
+    popis: "Teambuilding a firemní akce na bruslích.",
+    sekcie: daleNabizime({
+      kartyLabel: "kartami „Co nabízíme“",
+      odrazkyLabel: "Co je v ceně",
+    }),
+    karty: { karta: "Co nabízíme" },
+  },
+
+  {
+    slug: "dale-nabizime/narozeninove-oslavy",
+    nazov: "Narozeninové oslavy",
+    cesta: "/dale-nabizime/narozeninove-oslavy",
+    popis: "Balíčky pro narozeninové oslavy.",
+    sekcie: daleNabizime({
+      kartyLabel: "balíčky",
+      odrazkyLabel: "Co je zahrnuto",
+    }),
+    karty: { karta: "Balíčky" },
+  },
+
+  {
+    slug: "dale-nabizime/nocni-jizdy",
+    nazov: "Noční jízdy",
+    cesta: "/dale-nabizime/nocni-jizdy",
+    popis: "Noční skupinové jízdy Prahou.",
+    sekcie: [
+      ...daleNabizime({ kartyLabel: "kartami" }),
+      {
+        nadpis: "Odkazy na sítě",
+        popis: "Rámeček s odkazem na Instagram a Facebook pod obsahem.",
+        sloty: [
+          {
+            name: "social_note",
+            label: "Text nad odkazy",
+            typ: "odstavec",
+            maxDlzka: 600,
+            hint: "Prázdné = rámeček se nezobrazí.",
+          },
+        ],
+      },
+    ],
+    karty: { karta: "Co vás čeká" },
+  },
+
+  {
+    slug: "dale-nabizime/pro-skolky-a-skoly",
+    nazov: "Pro školky a školy",
+    cesta: "/dale-nabizime/pro-skolky-a-skoly",
+    popis: "Výukové programy pro školy a školky.",
+    sekcie: daleNabizime({
+      kartyLabel: "programy",
+      krokyLabel: "kroky „Jak to funguje“",
+    }),
+    karty: { karta: "Naše programy", krok: "Jak to funguje" },
+  },
+
+  {
     slug: "vseobecne-podminky",
     nazov: "Všeobecné podmínky",
     cesta: "/vseobecne-podminky",
@@ -270,8 +520,8 @@ export const STRANKY: SpecStranky[] = [
       {
         nadpis: "Úvod",
         sloty: [
-          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 80 },
-          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 200 },
+          { name: "pill", label: "Štítek nad nadpisem", typ: "text", maxDlzka: 150 },
+          { name: "heading", label: "Nadpis stránky", typ: "text", maxDlzka: 300 },
         ],
       },
     ],

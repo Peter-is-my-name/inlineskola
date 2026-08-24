@@ -10,7 +10,7 @@ import { SectionLead } from "@/components/ui/SectionLead";
 import { getTextyStranky } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
-  title: "Kroužky pro děti | Inlineškola.cz",
+  title: "Kroužky pro děti",
   description: "Pravidelné kroužky inline bruslení, koloběžek a dalších sportů pro děti od 5 let v Praze.",
 };
 

@@ -57,7 +57,7 @@ export default async function TaboryPage() {
             { label: "Příměstské tábory" },
           ]}
           title="Příměstské tábory"
-          description="Termíny, program dne, ceny a reference rodičů. Před každou sezónou tu budete měnit hlavně termíny a odkazy na přihlášky."
+          description="Termíny, program dne, ceny a reference rodičů. Každý tábor tu má i vlastní stránku — rozbalte lokalitu a najdete texty, které se na ní zobrazí. Před každou sezónou tu budete měnit hlavně termíny a odkazy na přihlášky."
           actions={
             <a
               href="/primestske-tabory"
@@ -103,7 +103,7 @@ export default async function TaboryPage() {
             <Panel key={z.id}>
               <PanelHeader
                 title={z.label}
-                description="Termíny a místa pro toto zaměření."
+                description="Termíny a místa pro toto zaměření. Rozbalením lokality se dostanete i k textům její vlastní stránky."
               />
               <div className="p-5">
                 <ZoznamPoloziek

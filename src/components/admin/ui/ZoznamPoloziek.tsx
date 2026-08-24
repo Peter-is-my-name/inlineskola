@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Plus, Trash2, ChevronDown, Save } from "lucide-react";
 import { usePretahovanie, Rukovat } from "./pretahovanie";
 import { Button } from "./Button";
-import { Field, Input, Textarea } from "./Field";
+import { Field, Input } from "./Field";
 import { ConfirmSubmit } from "./ConfirmSubmit";
 import { StatusBadge } from "./Panel";
 import { useToast } from "./Toast";
@@ -13,6 +13,7 @@ import {
   type EditovatelnyZoznam,
 } from "@/lib/admin/specifikacie";
 import { cn } from "@/lib/utils";
+import { PoleSPocitadlom } from "./PoleSPocitadlom";
 
 /*
   Editovateľný zoznam.
@@ -267,23 +268,44 @@ function FormaPolozky({
                 className={pole.cezCeluSirku ? "sm:col-span-2" : undefined}
               >
                 {pole.typ === "textarea" ? (
-                  <Textarea
+                  <PoleSPocitadlom
                     id={id}
                     name={pole.name}
                     defaultValue={hodnota}
                     invalid={Boolean(chyba)}
-                    maxLength={pole.maxDlzka}
+                    max={pole.maxDlzka}
                     placeholder={pole.placeholder}
-                    rows={3}
+                    rows={6}
+                    viacriadkove
                   />
+                ) : pole.typ === "slug" ? (
+                  /*
+                    U adresy ukazujeme i začátek, který se nepíše. Bez něj
+                    není z pole poznat, že jde o adresu na webu.
+                  */
+                  <div className="flex items-stretch rounded-[10px] border-[1.5px] border-foreground/20 bg-white focus-within:border-foreground">
+                    <span className="flex items-center border-r-[1.5px] border-foreground/12 px-3 text-[13px] text-muted-foreground">
+                      inlineskola.cz/
+                    </span>
+                    <Input
+                      id={id}
+                      name={pole.name}
+                      defaultValue={hodnota}
+                      invalid={Boolean(chyba)}
+                      maxLength={pole.maxDlzka}
+                      placeholder={pole.placeholder}
+                      spellCheck={false}
+                      className="border-0 bg-transparent focus:border-0"
+                    />
+                  </div>
                 ) : (
-                  <Input
+                  <PoleSPocitadlom
                     id={id}
                     name={pole.name}
                     type={pole.typ === "url" ? "url" : "text"}
                     defaultValue={hodnota}
                     invalid={Boolean(chyba)}
-                    maxLength={pole.maxDlzka}
+                    max={pole.maxDlzka}
                     placeholder={pole.placeholder}
                     className={
                       pole.typ === "emoji" ? "max-w-[110px]" : undefined

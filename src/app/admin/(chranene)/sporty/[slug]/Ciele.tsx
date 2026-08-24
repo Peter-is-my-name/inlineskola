@@ -3,12 +3,12 @@
 import { useActionState, useEffect, useState } from "react";
 import { Plus, Check, X, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
-import { Input } from "@/components/admin/ui/Field";
 import { ConfirmSubmit } from "@/components/admin/ui/ConfirmSubmit";
 import { useToast } from "@/components/admin/ui/Toast";
 import { StatusBadge } from "@/components/admin/ui/Panel";
 import type { AdminCiel } from "@/lib/admin/sports";
 import { ulozCiel, pridajCiel, zmazZaznam, type StavFormulara } from "../actions";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 
 /*
   Cíle kurzu sú na webe farebné štítky. V editore vyzerajú rovnako, aby
@@ -137,11 +137,11 @@ function FormaCiela({
       <input type="hidden" name="id" value={ciel.id} />
       <input type="hidden" name="slug" value={slug} />
       <div className="flex items-center gap-1.5">
-        <Input
+        <PoleSPocitadlom
           name="label"
           defaultValue={ciel.zobrazenyLabel}
           invalid={Boolean(stav.chyby?.label)}
-          maxLength={120}
+          max={250}
           autoFocus
           aria-label="Text cíle"
           required

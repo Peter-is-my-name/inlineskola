@@ -3,10 +3,11 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/admin/ui/Button";
-import { Field, Input, Textarea } from "@/components/admin/ui/Field";
+import { Field } from "@/components/admin/ui/Field";
 import { useToast } from "@/components/admin/ui/Toast";
 import { ulozClena, type StavFormulara } from "../actions";
 import type { AdminTeamMember } from "@/lib/admin/team";
+import { PoleSPocitadlom } from "@/components/admin/ui/PoleSPocitadlom";
 
 /*
   Formulár člena tímu.
@@ -61,13 +62,13 @@ export function ClenForm({ clen }: { clen: AdminTeamMember }) {
         error={stav.chyby?.name}
         hint="Zobrazuje se pod fotkou na stránce O nás."
       >
-        <Input
+        <PoleSPocitadlom
           id="name"
           name="name"
           defaultValue={clen.zobrazene.name}
           onChange={oznacZmenu}
           invalid={Boolean(stav.chyby?.name)}
-          maxLength={160}
+          max={300}
           required
         />
       </Field>
@@ -82,15 +83,16 @@ export function ClenForm({ clen }: { clen: AdminTeamMember }) {
             : "U instruktorů se popis na webu nezobrazuje, ale můžete si ho tu vést."
         }
       >
-        <Textarea
+        <PoleSPocitadlom
           id="bio"
           name="bio"
           defaultValue={clen.zobrazene.bio ?? ""}
           onChange={oznacZmenu}
           invalid={Boolean(stav.chyby?.bio)}
-          maxLength={4000}
+          max={12000}
           rows={6}
-        />
+            viacriadkove
+          />
       </Field>
 
       <div className="flex flex-wrap items-center gap-3 border-t-[1.5px] border-foreground/10 pt-5">

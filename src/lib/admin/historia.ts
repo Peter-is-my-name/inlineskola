@@ -15,6 +15,7 @@ export const NAZVY_ENTIT: Record<string, string> = {
   service_entries: "Lokalita kurzu",
   camp_categories: "Zaměření tábora",
   camp_locations: "Termín tábora",
+  page_cards: "Karta na stránce",
   camp_schedule_items: "Bod programu",
   camp_price_items: "Položka ceny",
   camp_why_cards: "Karta Proč k nám",

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { bodNaLince } from "@/lib/krivka-linky";
 
 /*
   Dekorace stránky sportu — panáčci a linky podle návrhu (Figma 104:57).
@@ -19,6 +20,15 @@ type Sport = {
   postava: string;
   sirkaPostavy: number;
   vyskaPostavy: number;
+  /*
+    Kolik prázdna má kresba pod nohama, jako podíl své výšky.
+
+    Kresby nejsou zarovnané stejně — lyžař má pod lyží 17 % volného
+    místa, bruslař skoro nic. Bez téhle opravy by lyžař visel ve
+    vzduchu, i když by jeho rámeček na lince seděl. Měřeno z tahů
+    v SVG, ne odhadem.
+  */
+  spodniOkraj: number;
   /** Velký nálepkový panáček u nadpisu. */
   velky: string;
   sirkaVelkeho: number;
@@ -30,6 +40,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/brusleni.svg",
     sirkaPostavy: 82,
     vyskaPostavy: 116,
+    spodniOkraj: 0.008,
     velky: "/illustrations/hero-purple-skater.svg",
     sirkaVelkeho: 210,
     vyskaVelkeho: 231,
@@ -38,6 +49,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/kolobezky.svg",
     sirkaPostavy: 98,
     vyskaPostavy: 125,
+    spodniOkraj: 0.018,
     velky: "/illustrations/kolobezky.svg",
     sirkaVelkeho: 98,
     vyskaVelkeho: 125,
@@ -46,6 +58,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/ledni-brusleni.svg",
     sirkaPostavy: 116,
     vyskaPostavy: 96,
+    spodniOkraj: 0.036,
     velky: "/illustrations/hero-yellow-skater.svg",
     sirkaVelkeho: 150,
     vyskaVelkeho: 126,
@@ -54,6 +67,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/paddleboardy.svg",
     sirkaPostavy: 73,
     vyskaPostavy: 128,
+    spodniOkraj: 0.002,
     velky: "/illustrations/fullfilled-blue-character.svg",
     sirkaVelkeho: 240,
     vyskaVelkeho: 392,
@@ -62,6 +76,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/kanoistika.svg",
     sirkaPostavy: 106,
     vyskaPostavy: 94,
+    spodniOkraj: 0.009,
     velky: "/illustrations/blue-kayak.svg",
     sirkaVelkeho: 186,
     vyskaVelkeho: 165,
@@ -70,6 +85,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/lyzovani.svg",
     sirkaPostavy: 109,
     vyskaPostavy: 125,
+    spodniOkraj: 0.172,
     velky: "/illustrations/lyzovani.svg",
     sirkaVelkeho: 109,
     vyskaVelkeho: 125,
@@ -78,6 +94,7 @@ const PODLA_SPORTU: Record<string, Sport> = {
     postava: "/illustrations/cyklistika.svg",
     sirkaPostavy: 127,
     vyskaPostavy: 117,
+    spodniOkraj: 0.016,
     velky: "/illustrations/hero-yellow-cyclist.svg",
     sirkaVelkeho: 130,
     vyskaVelkeho: 121,
@@ -107,7 +124,25 @@ export function VelkyPanacik({ slug }: { slug: string }) {
   Plná linka přes celou šířku okna s postavami, které po ní „jedou".
   Používá se dvakrát: pod videem a před výběrem lokality — v návrhu je na
   obou místech.
+
+  Postavy se zadávají jen vodorovnou polohou a velikostí. Výšku i naklonění
+  dopočítá `bodNaLince` z té samé křivky, kterou kreslí obrázek, takže
+  postava stojí na cestě v každé šířce okna a naklání se s kopcem.
 */
+
+/** O kolik se postava zaboří do tahu, aby stála v cestě, ne na její hraně. */
+const ZABORENI = 2.5; // v jednotkách kresby; tah je široký 10
+
+/** Vodorovné rozmístění a velikost postav pro obě varianty. */
+const ROZMISTENI: Record<string, { x: number; vyska: number }[]> = {
+  "pod-videem": [
+    { x: 14, vyska: 62 },
+    { x: 27, vyska: 52 },
+    { x: 34, vyska: 46 },
+  ],
+  "pred-lokalitami": [{ x: 62, vyska: 62 }],
+};
+
 export function LinkaSPostavami({
   slug,
   varianta = "pod-videem",
@@ -116,7 +151,6 @@ export function LinkaSPostavami({
   varianta?: "pod-videem" | "pred-lokalitami";
 }) {
   const s = proSport(slug);
-  const podVideem = varianta === "pod-videem";
 
   return (
     <div
@@ -131,34 +165,35 @@ export function LinkaSPostavami({
         className="block h-auto w-full"
       />
 
-      {/* Postavy na lince — rozmístěné jako v návrhu */}
-      <Image
-        src={s.postava}
-        alt=""
-        width={s.sirkaPostavy}
-        height={s.vyskaPostavy}
-        className={`absolute h-[62px] w-auto ${
-          podVideem ? "bottom-[24%] left-[14%]" : "bottom-[30%] left-[62%]"
-        }`}
-      />
-      {podVideem && (
-        <>
+      {ROZMISTENI[varianta].map(({ x, vyska }) => {
+        const bod = bodNaLince(x);
+        return (
           <Image
+            key={x}
             src={s.postava}
             alt=""
             width={s.sirkaPostavy}
             height={s.vyskaPostavy}
-            className="absolute bottom-[30%] left-[27%] h-[52px] w-auto"
+            style={{
+              left: `${bod.x}%`,
+              /*
+                Procenta drží postavu na lince v každé šířce okna, pixely
+                dorovnají prázdno pod nohama v samotné kresbě.
+              */
+              top: `calc(${(bod.y + (ZABORENI / 219) * 100).toFixed(3)}% + ${Math.round(s.spodniOkraj * vyska)}px)`,
+              height: vyska,
+              /*
+                Postava se otáčí kolem svých chodidel, jinak by se při
+                naklonění od cesty odlepila. Proto nejdřív posun tak, aby
+                spodek ležel na bodě, a otočení až potom.
+              */
+              transformOrigin: "bottom center",
+              transform: `translate(-50%, -100%) rotate(${bod.uhol.toFixed(2)}deg)`,
+            }}
+            className="absolute w-auto"
           />
-          <Image
-            src={s.postava}
-            alt=""
-            width={s.sirkaPostavy}
-            height={s.vyskaPostavy}
-            className="absolute bottom-[34%] left-[34%] h-[46px] w-auto"
-          />
-        </>
-      )}
+        );
+      })}
     </div>
   );
 }
