@@ -4,29 +4,30 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { TAGS } from "./tags";
 
 /*
-  Přehled sekce „Dále nabízíme".
+  Sekce „Dále nabízíme".
 
-  Karty na rozcestníku si berou nadpis a krátký popis přímo ze stránek,
-  na které vedou. Kdyby se texty psaly zvlášť, rozešly by se: klient by
-  upravil stránku, rozcestník by dál ukazoval loňské znění a nikdo by si
-  toho nevšiml. Takhle je co upravit jen na jednom místě.
+  Stránky sekce jsou instance šablony `nabidka` v tabulce `pages` —
+  šest původních i ty, které si klient vytvoří v administraci. Nabídka
+  v hlavičce, rozcestník i mapa webu se skládají odsud, takže nová
+  stránka se po publikování objeví všude sama a nikdo nemusí sahat do
+  kódu.
+
+  Karty na rozcestníku si berou nadpis a krátký popis přímo ze stránky,
+  na kterou vedou — jinak by se texty časem rozešly.
 */
 export type DalsiSluzba = {
+  /** Celý slug v tabulce, např. dale-nabizime/bruslirna */
   slug: string;
+  /** Poslední část adresy, např. bruslirna */
+  kratkySlug: string;
   cesta: string;
   nazev: string;
   popis: string;
+  /** Emoji zvolené v administraci; prázdné = obecná ikona */
+  ikona: string;
 };
 
-/** Pořadí je stejné jako v nabídce v hlavičce. */
-const SLUZBY = [
-  "dale-nabizime/bruslirna",
-  "dale-nabizime/darkove-poukazky",
-  "dale-nabizime/firemni-akce",
-  "dale-nabizime/pro-skolky-a-skoly",
-  "dale-nabizime/nocni-jizdy",
-  "dale-nabizime/narozeninove-oslavy",
-] as const;
+export const PREFIX = "dale-nabizime/";
 
 export async function getDalsiSluzby(): Promise<DalsiSluzba[]> {
   "use cache";
@@ -36,35 +37,54 @@ export async function getDalsiSluzby(): Promise<DalsiSluzba[]> {
   const db = createPublicClient();
   const { data, error } = await db
     .from("pages")
-    .select("slug, title, blocks")
-    .in("slug", SLUZBY as unknown as string[])
+    .select("slug, title, blocks, sort_order")
+    .eq("template", "nabidka")
     .is("deleted_at", null)
-    .eq("is_published", true);
+    .eq("is_published", true)
+    .order("sort_order")
+    .order("title");
 
   if (error) throw new Error(`getDalsiSluzby: ${error.message}`);
 
-  const podleSlugu = new Map(
-    ((data ?? []) as unknown as {
-      slug: string;
-      title: string;
-      blocks: Record<string, unknown> | null;
-    }[]).map((r) => [r.slug, r]),
-  );
+  return ((data ?? []) as unknown as {
+    slug: string;
+    title: string;
+    blocks: Record<string, unknown> | null;
+  }[])
+    .filter((r) => r.slug.startsWith(PREFIX))
+    .map((r) => {
+      const b = (r.blocks ?? {}) as Record<string, unknown>;
+      const text = (k: string) =>
+        typeof b[k] === "string" ? (b[k] as string).trim() : "";
+      return {
+        slug: r.slug,
+        kratkySlug: r.slug.slice(PREFIX.length),
+        cesta: `/${r.slug}`,
+        nazev: text("heading") || r.title,
+        /*
+          Popis pro vyhledávače je psaný jako krátké shrnutí — přesně to,
+          co se hodí na kartu. Úvodní odstavec je na kartu moc dlouhý.
+        */
+        popis: text("meta_description") || text("lead"),
+        ikona: text("icon"),
+      };
+    });
+}
 
-  // Pořadí drží seznam výš, ne to, jak řádky přišly z databáze.
-  return SLUZBY.map((slug) => {
-    const r = podleSlugu.get(slug);
-    const b = (r?.blocks ?? {}) as Record<string, unknown>;
-    const text = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : "");
-    return {
-      slug,
-      cesta: `/${slug}`,
-      nazev: text("heading") || r?.title || "",
-      /*
-        Popis pro vyhledávače je psaný jako krátké shrnutí — přesně to,
-        co se hodí na kartu. Úvodní odstavec je na kartu moc dlouhý.
-      */
-      popis: text("meta_description") || text("lead"),
-    };
-  }).filter((s) => s.nazev);
+/** Položky do rozbalovací nabídky v hlavičce. */
+export async function getNabidkaMenu(): Promise<{ href: string; label: string }[]> {
+  const sluzby = await getDalsiSluzby();
+  return sluzby.map((s) => ({ href: s.cesta, label: s.nazev }));
+}
+
+/** Krátké slugy všech publikovaných stránek sekce — pro build a mapu webu. */
+export async function getNabidkaSlugy(): Promise<string[]> {
+  const sluzby = await getDalsiSluzby();
+  return sluzby.map((s) => s.kratkySlug);
+}
+
+/** Existuje publikovaná stránka sekce s tímhle krátkým slugem? */
+export async function existujeNabidka(kratkySlug: string): Promise<boolean> {
+  const sluzby = await getDalsiSluzby();
+  return sluzby.some((s) => s.kratkySlug === kratkySlug);
 }

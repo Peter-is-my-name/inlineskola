@@ -61,6 +61,13 @@ const daleNabizime = (opts: {
         maxDlzka: 5000,
         hint: "První, co návštěvník přečte.",
       },
+      {
+        name: "icon",
+        label: "Ikona (emoji)",
+        typ: "text",
+        maxDlzka: 8,
+        hint: "Jedno emoji, např. 🎉 — ukáže se ve štítku nad nadpisem a na rozcestníku. Prázdné = výchozí ikona.",
+      },
     ],
   },
   {
@@ -431,87 +438,6 @@ export const STRANKY: SpecStranky[] = [
   },
 
   {
-    slug: "dale-nabizime/bruslirna",
-    nazov: "Bruslírna",
-    cesta: "/dale-nabizime/bruslirna",
-    popis: "Krytá bruslírna — co nabízí a praktické informace.",
-    sekcie: daleNabizime({ kartyLabel: "kartami „Co nabízíme“" }),
-    karty: { karta: "Co nabízíme" },
-  },
-
-  {
-    slug: "dale-nabizime/darkove-poukazky",
-    nazov: "Dárkové poukázky",
-    cesta: "/dale-nabizime/darkove-poukazky",
-    popis: "Typy poukázek a jak je získat.",
-    sekcie: daleNabizime({
-      kartyLabel: "typy poukázek",
-      krokyLabel: "kroky „Jak poukázku získat“",
-    }),
-    karty: { karta: "Typy poukázek", krok: "Jak poukázku získat" },
-  },
-
-  {
-    slug: "dale-nabizime/firemni-akce",
-    nazov: "Firemní akce",
-    cesta: "/dale-nabizime/firemni-akce",
-    popis: "Teambuilding a firemní akce na bruslích.",
-    sekcie: daleNabizime({
-      kartyLabel: "kartami „Co nabízíme“",
-      odrazkyLabel: "Co je v ceně",
-    }),
-    karty: { karta: "Co nabízíme" },
-  },
-
-  {
-    slug: "dale-nabizime/narozeninove-oslavy",
-    nazov: "Narozeninové oslavy",
-    cesta: "/dale-nabizime/narozeninove-oslavy",
-    popis: "Balíčky pro narozeninové oslavy.",
-    sekcie: daleNabizime({
-      kartyLabel: "balíčky",
-      odrazkyLabel: "Co je zahrnuto",
-    }),
-    karty: { karta: "Balíčky" },
-  },
-
-  {
-    slug: "dale-nabizime/nocni-jizdy",
-    nazov: "Noční jízdy",
-    cesta: "/dale-nabizime/nocni-jizdy",
-    popis: "Noční skupinové jízdy Prahou.",
-    sekcie: [
-      ...daleNabizime({ kartyLabel: "kartami" }),
-      {
-        nadpis: "Odkazy na sítě",
-        popis: "Rámeček s odkazem na Instagram a Facebook pod obsahem.",
-        sloty: [
-          {
-            name: "social_note",
-            label: "Text nad odkazy",
-            typ: "odstavec",
-            maxDlzka: 600,
-            hint: "Prázdné = rámeček se nezobrazí.",
-          },
-        ],
-      },
-    ],
-    karty: { karta: "Co vás čeká" },
-  },
-
-  {
-    slug: "dale-nabizime/pro-skolky-a-skoly",
-    nazov: "Pro školky a školy",
-    cesta: "/dale-nabizime/pro-skolky-a-skoly",
-    popis: "Výukové programy pro školy a školky.",
-    sekcie: daleNabizime({
-      kartyLabel: "programy",
-      krokyLabel: "kroky „Jak to funguje“",
-    }),
-    karty: { karta: "Naše programy", krok: "Jak to funguje" },
-  },
-
-  {
     slug: "vseobecne-podminky",
     nazov: "Všeobecné podmínky",
     cesta: "/vseobecne-podminky",
@@ -528,12 +454,102 @@ export const STRANKY: SpecStranky[] = [
   },
 ];
 
+/*
+  Šablony, podle kterých si klient vytváří vlastní stránky.
+
+  Zatím jedna: „Nabídka" — rozvržení sekce „Dále nabízíme". Další se
+  přidá tady a v `specSablony`, nikde jinde.
+*/
+export const SABLONY = {
+  nabidka: {
+    nazov: "Nabídka",
+    popis:
+      "Stránka služby nebo akce: úvod, karty s nabídkou, kroky „jak to probíhá“, odrážky, rámeček s praktickými údaji a tlačítko. Stejné rozvržení jako Bruslírna nebo Dárkové poukázky.",
+    /** Adresa, pod kterou stránky téhle šablony žijí. */
+    prefix: "dale-nabizime/",
+    /** Výchozí texty nové stránky — ať editor nezačíná úplně prázdný. */
+    predvolene: (nazov: string): Record<string, string | string[]> => ({
+      pill: nazov,
+      heading: nazov,
+      lead: "",
+      icon: "",
+      cards_heading: "Co nabízíme",
+      steps_heading: "Jak to probíhá",
+      bullets_heading: "",
+      bullets: [],
+      info_heading: "Praktické informace",
+      info: [],
+      cta_label: "Kontaktujte nás",
+      meta_title: nazov,
+      meta_description: "",
+      social_note: "",
+    }),
+  },
+} as const;
+
+export type NazovSablony = keyof typeof SABLONY;
+
+export function jeSablona(v: unknown): v is NazovSablony {
+  return typeof v === "string" && v in SABLONY;
+}
+
+/** Adresy stránek podle šablony: prefix + slug z malých písmen, číslic a spojovníků. */
+const ADRESA_SABLONY = /^dale-nabizime\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Specifikace stránky vytvořené podle šablony. Nadpisy panelů s kartami
+ * se berou z textů stránky, aby editor mluvil stejným jazykem jako web.
+ */
+export function specSablony(r: {
+  slug: string;
+  title: string;
+  blocks: Record<string, unknown> | null;
+}): SpecStranky {
+  const b = r.blocks ?? {};
+  const t = (k: string) => (typeof b[k] === "string" ? (b[k] as string).trim() : "");
+  return {
+    slug: r.slug,
+    nazov: t("heading") || r.title,
+    cesta: `/${r.slug}`,
+    popis: t("meta_description") || "Stránka podle šablony Nabídka.",
+    sekcie: [
+      ...daleNabizime({
+        kartyLabel: "kartami",
+        krokyLabel: "kroky",
+        odrazkyLabel: "Odrážky",
+      }),
+      {
+        nadpis: "Odkazy na sítě",
+        popis: "Rámeček s odkazem na Instagram a Facebook pod obsahem. Prázdné = nezobrazí se.",
+        sloty: [
+          {
+            name: "social_note",
+            label: "Text nad odkazy",
+            typ: "odstavec",
+            maxDlzka: 600,
+          },
+        ],
+      },
+    ],
+    karty: {
+      karta: t("cards_heading") || "Karty",
+      krok: t("steps_heading") || "Kroky",
+    },
+  };
+}
+
 export function najdiStranku(slug: string): SpecStranky | undefined {
   return STRANKY.find((s) => s.slug === slug);
 }
 
+/*
+  Editovat jde stránka z pevného seznamu, nebo stránka podle šablony —
+  poznáme ji podle tvaru adresy. Jestli v databázi opravdu je, ohlídá
+  samotný zápis (řádek, který neexistuje, se nezmění).
+*/
 export function jeEditovatelnaStranka(slug: unknown): slug is string {
-  return typeof slug === "string" && STRANKY.some((s) => s.slug === slug);
+  if (typeof slug !== "string") return false;
+  return STRANKY.some((s) => s.slug === slug) || ADRESA_SABLONY.test(slug);
 }
 
 /** Všetky názvy slotov stránky — server podľa nich kontroluje vstup. */

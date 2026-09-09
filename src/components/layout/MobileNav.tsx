@@ -11,6 +11,7 @@ import type { SportNavRow } from "@/lib/content/types";
 
 interface MobileNavProps {
   sportRows: SportNavRow[];
+  dalsiNabidka: { href: string; label: string }[];
   open: boolean;
   onClose: () => void;
   pathname: string;
@@ -25,7 +26,12 @@ type AccordionItem = {
   children?: { href: string; label: string }[];
 };
 
-const ACCORDION_ITEMS: AccordionItem[] = [
+/*
+  Položky „Dále nabízíme" přicházejí z databáze (stránky podle šablony),
+  proto se seznam skládá až za běhu. Ostatní položky jsou pevné.
+*/
+function polozkyMenu(dalsiNabidka: { href: string; label: string }[]): AccordionItem[] {
+  return [
   {
     label: "O NÁS",
     children: [
@@ -44,22 +50,17 @@ const ACCORDION_ITEMS: AccordionItem[] = [
   },
   {
     label: "DÁLE NABÍZÍME",
-    children: [
-      { href: "/dale-nabizime/bruslirna", label: "Bruslírna" },
-      { href: "/dale-nabizime/darkove-poukazky", label: "Dárkové poukázky" },
-      { href: "/dale-nabizime/firemni-akce", label: "Firemní akce" },
-      { href: "/dale-nabizime/pro-skolky-a-skoly", label: "Pro školky a školy" },
-      { href: "/dale-nabizime/nocni-jizdy", label: "Noční jízdy" },
-      { href: "/dale-nabizime/narozeninove-oslavy", label: "Narozeninové oslavy" },
-    ],
+    children: dalsiNabidka,
   },
-];
+  ];
+}
 
 /*
   Mobile menu — accordion nav items (O NÁS, PŘÍMĚSTSKÉ TÁBORY, DÁLE NABÍZÍME)
   above the sport tiles (Figma "IS_menu_sporty").
 */
-export function MobileNav({ open, onClose, pathname, sportRows }: MobileNavProps) {
+export function MobileNav({ open, onClose, pathname, sportRows, dalsiNabidka }: MobileNavProps) {
+  const polozky = polozkyMenu(dalsiNabidka);
   const MOBILE_SPORT_LINKS = sportRows.map((item) => ({
     href: `/sporty/${item.slug}`,
     label: item.stripLabel ?? item.label,
@@ -120,7 +121,7 @@ export function MobileNav({ open, onClose, pathname, sportRows }: MobileNavProps
           >
             {/* Accordion nav items */}
             <ul className="flex flex-col gap-2 mb-5">
-              {ACCORDION_ITEMS.map((item) => {
+              {polozky.map((item) => {
                 const isExpanded = expanded === item.label;
 
                 if (item.href && !item.children) {

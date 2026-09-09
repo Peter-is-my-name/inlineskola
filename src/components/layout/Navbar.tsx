@@ -1,4 +1,5 @@
 import { getSportNavRows } from "@/lib/content/sports";
+import { getNabidkaMenu } from "@/lib/content/dale-nabizime";
 import NavbarClient from "./NavbarClient";
 
 /*
@@ -8,6 +9,10 @@ import NavbarClient from "./NavbarClient";
   API ostáva rovnaké (`<Navbar />`), takže stránky sa nemenili.
 */
 export default async function Navbar() {
-  const sportRows = await getSportNavRows();
-  return <NavbarClient sportRows={sportRows} />;
+  // Položky „Dále nabízíme" jdou z databáze — nová stránka se objeví sama.
+  const [sportRows, dalsiNabidka] = await Promise.all([
+    getSportNavRows(),
+    getNabidkaMenu(),
+  ]);
+  return <NavbarClient sportRows={sportRows} dalsiNabidka={dalsiNabidka} />;
 }

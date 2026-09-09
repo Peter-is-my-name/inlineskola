@@ -34,12 +34,12 @@ const STRANKA = "dale-nabizime";
 
 /** Ikona ke každé službě, stejná jako na její vlastní stránce. */
 const IKONY: Record<string, React.ComponentType<{ className?: string }>> = {
-  "dale-nabizime/bruslirna": MapPin,
-  "dale-nabizime/darkove-poukazky": Gift,
-  "dale-nabizime/firemni-akce": Briefcase,
-  "dale-nabizime/pro-skolky-a-skoly": GraduationCap,
-  "dale-nabizime/nocni-jizdy": Moon,
-  "dale-nabizime/narozeninove-oslavy": PartyPopper,
+  bruslirna: MapPin,
+  "darkove-poukazky": Gift,
+  "firemni-akce": Briefcase,
+  "pro-skolky-a-skoly": GraduationCap,
+  "nocni-jizdy": Moon,
+  "narozeninove-oslavy": PartyPopper,
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -87,7 +87,8 @@ export default async function DaleNabizimePage() {
           <div className="mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-10">
             <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {sluzby.map((s) => {
-                const Ikona = IKONY[s.slug] ?? Sparkles;
+                // Emoji zvolené v administraci má přednost před ikonou ze sady.
+                const Ikona = IKONY[s.kratkySlug] ?? Sparkles;
                 return (
                   <li key={s.slug}>
                     <Link
@@ -95,7 +96,11 @@ export default async function DaleNabizimePage() {
                       className="group flex h-full flex-col rounded-[20px] border-[1.5px] border-foreground/15 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-foreground hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.45)]"
                     >
                       <span className="mb-4 inline-flex size-11 items-center justify-center rounded-[12px] border-[1.5px] border-foreground bg-brand-yellow">
-                        <Ikona className="size-5 text-foreground" />
+                        {s.ikona ? (
+                          <span aria-hidden className="text-[22px] leading-none">{s.ikona}</span>
+                        ) : (
+                          <Ikona className="size-5 text-foreground" />
+                        )}
                       </span>
                       <h2 className="font-display text-[19px] font-semibold leading-tight text-foreground">
                         {s.nazev}

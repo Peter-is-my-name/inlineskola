@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Rocket, Undo2, ExternalLink } from "lucide-react";
+import { Rocket, Undo2, ExternalLink, Eye, EyeOff, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/auth/dal";
 import { getAdminStranku } from "@/lib/admin/stranky";
 import { getAdminOverview } from "@/lib/content/admin-stats";
@@ -19,6 +19,8 @@ import {
   pridajKartu,
   zmazKartu,
   zmenPoradieKariet,
+  prepniViditelnostStranky,
+  zmazStranku,
 } from "../actions";
 
 export const metadata: Metadata = {
@@ -65,6 +67,7 @@ export default async function StrankaPage({
           title={stranka.nazov}
           description={stranka.popis}
           actions={
+            stranka.isPublished ? (
             <a
               href={stranka.cesta}
               target="_blank"
@@ -74,10 +77,42 @@ export default async function StrankaPage({
               <ExternalLink className="size-3.5" />
               Zobrazit stránku
             </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-foreground/25 px-3 py-1.5 text-[13px] font-semibold text-muted-foreground">
+                <EyeOff className="size-3.5" />
+                Není na webu
+              </span>
+            )
           }
         />
 
-        {stranka.maKoncept && (
+        {/*
+          Stránka, která ještě nikdy nebyla zveřejněná (nová) nebo je
+          schovaná. Publikování ji zveřejní i s rozpracovanými změnami.
+        */}
+        {!stranka.isPublished && (
+          <div className="mb-6 rounded-[14px] border-[1.5px] border-foreground bg-brand-yellow px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[15px] font-semibold text-foreground">
+                  Stránka zatím není na webu
+                </p>
+                <p className="mt-0.5 text-[13px] text-foreground/70">
+                  Doplňte texty a karty níž. Až budete hotovi, klikněte na Publikovat — stránka se objeví i v nabídce v hlavičce.
+                </p>
+              </div>
+              <form action={publikujStranku}>
+                <input type="hidden" name="slug" value={stranka.slug} />
+                <Button type="submit" variant="primary" size="sm">
+                  <Rocket className="size-3.5" />
+                  Publikovat
+                </Button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {stranka.isPublished && stranka.maKoncept && (
           <div className="mb-6 rounded-[14px] border-[1.5px] border-foreground bg-brand-yellow px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -159,6 +194,58 @@ export default async function StrankaPage({
               </Panel>
             )}
           </div>
+        )}
+
+        {/* Ovládání stránky podle šablony — skrýt, zobrazit, smazat */}
+        {stranka.sablona && stranka.id && (
+          <Panel className="mt-6">
+            <PanelHeader
+              title="Stránka"
+              description={`Adresa: inlineskola.cz${stranka.cesta}`}
+            />
+            <div className="flex flex-wrap items-center gap-3 p-5">
+              <form action={prepniViditelnostStranky}>
+                <input type="hidden" name="id" value={stranka.id} />
+                <input type="hidden" name="slug" value={stranka.slug} />
+                <input type="hidden" name="viditelne" value={stranka.isPublished ? "0" : "1"} />
+                <Button type="submit" variant="secondary" size="sm">
+                  {stranka.isPublished ? (
+                    <>
+                      <EyeOff className="size-3.5" />
+                      Skrýt z webu
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="size-3.5" />
+                      Zobrazit na webu
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              {stranka.jeSystemova ? (
+                <p className="text-[13px] text-muted-foreground">
+                  Tahle stránka je součástí webu od začátku — jde skrýt, ale ne smazat.
+                </p>
+              ) : (
+                <form action={zmazStranku}>
+                  <input type="hidden" name="id" value={stranka.id} />
+                  <input type="hidden" name="slug" value={stranka.slug} />
+                  <ConfirmSubmit
+                    nadpis={`Smazat stránku „${stranka.nazov}“?`}
+                    popis="Stránka zmizí z webu, z nabídky i z administrace. Dá se vrátit v Historii změn."
+                    potvrdit="Smazat stránku"
+                    variant="ghost"
+                    size="sm"
+                    tonNebezpecny
+                  >
+                    <Trash2 className="size-3.5" />
+                    Smazat stránku
+                  </ConfirmSubmit>
+                </form>
+              )}
+            </div>
+          </Panel>
         )}
       </div>
     </>

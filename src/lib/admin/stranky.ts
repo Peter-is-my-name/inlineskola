@@ -1,18 +1,42 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { STRANKY, type SpecStranky } from "./stranky-spec";
+import { STRANKY, specSablony, type SpecStranky } from "./stranky-spec";
 
+/*
+  Stránky pro administraci.
+
+  Dva zdroje: pevný seznam v `stranky-spec.ts` (stránky s vlastním kódem)
+  a stránky podle šablony v tabulce `pages` (šest původních z „Dále
+  nabízíme" plus ty, které si klient vytvoří). Obojí vychází jako stejný
+  tvar, takže seznam i editor s nimi pracují stejně.
+*/
 export type AdminStranka = SpecStranky & {
+  id: string | null;
   maKoncept: boolean;
+  /** Je na webu? Nová stránka vzniká skrytá. */
+  isPublished: boolean;
+  /** Systémové stránky nejdou smazat. */
+  jeSystemova: boolean;
+  /** Název šablony, nebo null u stránek s vlastním kódem. */
+  sablona: string | null;
   /** Hodnoty vrátane rozpracovaných zmien. */
   hodnoty: Record<string, string | string[]>;
 };
 
 type Riadok = {
+  id: string;
   slug: string;
+  title: string;
   blocks: Record<string, unknown> | null;
   draft: { blocks?: Record<string, unknown> } | null;
+  is_published: boolean;
+  is_system: boolean;
+  template: string | null;
+  sort_order: number;
 };
+
+const STLPCE =
+  "id, slug, title, blocks, draft, is_published, is_system, template, sort_order";
 
 function zluc(r: Riadok | undefined): {
   maKoncept: boolean;
@@ -34,36 +58,62 @@ function zluc(r: Riadok | undefined): {
   return { maKoncept: Boolean(koncept), hodnoty };
 }
 
+function zoSpecifikacie(spec: SpecStranky, r: Riadok | undefined): AdminStranka {
+  return {
+    ...spec,
+    id: r?.id ?? null,
+    isPublished: r?.is_published ?? true,
+    jeSystemova: r?.is_system ?? true,
+    sablona: r?.template ?? null,
+    ...zluc(r),
+  };
+}
+
+/*
+  Editor má ukazovat i rozpracovaný název, proto se spec skládá z konceptu,
+  když existuje. Jinak by klient přejmenoval stránku a v nadpisu editoru
+  by dál svítilo staré jméno.
+*/
+function zoSablony(r: Riadok): AdminStranka {
+  const bloky = (r.draft?.blocks ?? r.blocks) as Record<string, unknown> | null;
+  return zoSpecifikacie(
+    specSablony({ slug: r.slug, title: r.title, blocks: bloky }),
+    r,
+  );
+}
+
 export async function getAdminStranky(): Promise<AdminStranka[]> {
   const db = await createClient();
-  const { data } = await db
-    .from("pages")
-    .select("slug, blocks, draft")
-    .is("deleted_at", null);
+  const { data } = await db.from("pages").select(STLPCE).is("deleted_at", null);
+  const riadky = (data ?? []) as unknown as Riadok[];
+  const podlaSlug = new Map(riadky.map((r) => [r.slug, r]));
 
-  const podlaSlug = new Map(
-    ((data ?? []) as unknown as Riadok[]).map((r) => [r.slug, r]),
+  const pevne = STRANKY.map((spec) =>
+    zoSpecifikacie(spec, podlaSlug.get(spec.slug)),
   );
 
-  return STRANKY.map((spec) => ({
-    ...spec,
-    ...zluc(podlaSlug.get(spec.slug)),
-  }));
+  const podlaSablony = riadky
+    .filter((r) => r.template && !STRANKY.some((s) => s.slug === r.slug))
+    .sort((a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title, "cs"))
+    .map(zoSablony);
+
+  return [...pevne, ...podlaSablony];
 }
 
 export async function getAdminStranku(
   slug: string,
 ): Promise<AdminStranka | null> {
-  const spec = STRANKY.find((s) => s.slug === slug);
-  if (!spec) return null;
-
   const db = await createClient();
   const { data } = await db
     .from("pages")
-    .select("slug, blocks, draft")
+    .select(STLPCE)
     .eq("slug", slug)
     .is("deleted_at", null)
     .maybeSingle();
+  const r = (data as unknown as Riadok | null) ?? undefined;
 
-  return { ...spec, ...zluc((data as unknown as Riadok) ?? undefined) };
+  const spec = STRANKY.find((s) => s.slug === slug);
+  if (spec) return zoSpecifikacie(spec, r);
+  if (r?.template) return zoSablony(r);
+  return null;
 }

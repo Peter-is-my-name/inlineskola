@@ -7,13 +7,22 @@ import { TAGS } from "@/lib/content/tags";
 import {
   jeEditovatelnaStranka,
   slotyStranky,
+  jeSablona,
+  SABLONY,
 } from "@/lib/admin/stranky-spec";
 import { vytiahniYoutubeId } from "@/lib/youtube";
 import {
   ulozPolozkuZoznamu,
   type StavZoznamu,
 } from "@/lib/admin/zoznam-actions";
-import { vytvor, zmaz, zmenPoradie } from "@/lib/admin/content-actions";
+import {
+  vytvor,
+  zmaz,
+  zmenPoradie,
+  nastavViditelnost,
+} from "@/lib/admin/content-actions";
+import { redirect } from "next/navigation";
+import { SLUG_VZOR } from "@/lib/slug";
 
 /*
   Ukladanie textov podstránok.
@@ -243,4 +252,132 @@ export async function zmenPoradieKariet(_zoznam: string, poradie: string[]) {
   await requireUser();
   await zmenPoradie("page_cards", poradie);
   revalidatePath("/admin/stranky");
+}
+
+/* ── Stránky podle šablony ───────────────────────────────────────────── */
+
+export type StavNovejStranky = {
+  error?: string;
+  chyby?: Record<string, string>;
+};
+
+/*
+  Vytvoří novou stránku podle šablony.
+
+  Vzniká skrytá a s předvyplněným konceptem, aby se na webu nikdy
+  neobjevila rozdělaná — klient ji nejdřív dopíše a pak publikuje.
+  Adresa se skládá z prefixu šablony a části, kterou zadal; tvar i
+  jedinečnost se hlídají tady, ne až chybou z databáze.
+*/
+export async function vytvorStranku(
+  _prev: StavNovejStranky,
+  formData: FormData,
+): Promise<StavNovejStranky> {
+  const user = await requireUser();
+
+  const nazov = String(formData.get("nazov") ?? "").trim();
+  const adresa = String(formData.get("adresa") ?? "").trim();
+  const sablona = String(formData.get("sablona") ?? "");
+
+  const chyby: Record<string, string> = {};
+  if (nazov.length < 2) chyby.nazov = "Zadejte název stránky (alespoň 2 znaky).";
+  if (nazov.length > 120) chyby.nazov = "Název je příliš dlouhý.";
+  if (!SLUG_VZOR.test(adresa)) {
+    chyby.adresa =
+      "Adresa smí obsahovat jen malá písmena bez háčků, číslice a spojovníky — například nocni-jizdy-praha.";
+  }
+  if (!jeSablona(sablona)) chyby.sablona = "Vyberte šablonu.";
+  if (Object.keys(chyby).length > 0) return { chyby };
+  if (!jeSablona(sablona)) return { chyby };
+
+  const slug = `${SABLONY[sablona].prefix}${adresa}`;
+  const db = await createClient();
+
+  // Jedinečnost — včetně smazaných stránek, adresa v databázi je jedinečná.
+  const { data: obsadene } = await db
+    .from("pages")
+    .select("id, deleted_at")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (obsadene) {
+    return {
+      chyby: {
+        adresa: (obsadene as { deleted_at: string | null }).deleted_at
+          ? "Tuhle adresu měla dřív smazaná stránka. Zvolte jinou."
+          : "Tuhle adresu už používá jiná stránka. Zvolte jinou.",
+      },
+    };
+  }
+
+  const { data: posledna } = await db
+    .from("pages")
+    .select("sort_order")
+    .eq("template", sablona)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const bloky = SABLONY[sablona].predvolene(nazov);
+  const { data: nova, error } = await db
+    .from("pages")
+    .insert({
+      slug,
+      title: nazov,
+      template: sablona,
+      is_system: false,
+      is_published: false,
+      blocks: bloky,
+      draft: { blocks: bloky },
+      sort_order: ((posledna?.sort_order as number | undefined) ?? 0) + 1,
+      updated_by: user.id,
+    })
+    .select("id")
+    .single();
+
+  if (error || !nova) return { error: error?.message ?? "Stránku se nepodařilo vytvořit." };
+
+  await db.from("audit_log").insert({
+    user_id: user.id,
+    entity: "pages",
+    entity_id: nova.id,
+    action: "vytvoreni",
+    changes: { slug, template: sablona },
+  });
+
+  revalidatePath("/admin/stranky");
+  revalidatePath("/admin");
+  redirect(`/admin/stranky/${slug}`);
+}
+
+/** Skryje stránku z webu, nebo ji zase ukáže. Nic se nemaže. */
+export async function prepniViditelnostStranky(formData: FormData) {
+  await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const viditelne = formData.get("viditelne") === "1";
+  if (!id || !jeEditovatelnaStranka(slug)) return;
+
+  await nastavViditelnost("pages", id, viditelne);
+  revalidatePath(`/admin/stranky/${slug}`);
+  revalidatePath("/admin/stranky");
+  revalidatePath("/admin");
+}
+
+/*
+  Smazání je měkké a systémové stránky odmítne sám `zmaz`. Po smazání
+  se vracíme na seznam — stránka, na které jsme byli, už neexistuje.
+*/
+export async function zmazStranku(formData: FormData) {
+  await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!id || !jeEditovatelnaStranka(slug)) return;
+
+  const r = await zmaz("pages", id);
+  if (!r.ok) return;
+
+  revalidatePath("/admin/stranky");
+  revalidatePath("/admin");
+  redirect("/admin/stranky");
 }

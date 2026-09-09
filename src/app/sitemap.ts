@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSportNavRows } from "@/lib/content/sports";
 import { getCampPageSlugs } from "@/lib/content/tabory";
+import { getNabidkaSlugy } from "@/lib/content/dale-nabizime";
 
 const BASE_URL = "https://inlineskola.cz";
 
@@ -18,18 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "/galerie", priority: 0.6, changeFrequency: "weekly" as const },
     { url: "/vseobecne-podminky", priority: 0.3, changeFrequency: "yearly" as const },
     /*
-      Sekce „Dále nabízíme". Do mapy webu se dosud nedostala vůbec —
-      vyhledávače o těch stránkách nevěděly.
+      Sekce „Dále nabízíme" — stránky podle šablony z databáze, včetně
+      těch, které si klient vytvoří sám.
     */
     { url: "/dale-nabizime", priority: 0.7, changeFrequency: "monthly" as const },
-    ...[
-      "bruslirna",
-      "darkove-poukazky",
-      "firemni-akce",
-      "pro-skolky-a-skoly",
-      "nocni-jizdy",
-      "narozeninove-oslavy",
-    ].map((s) => ({
+    ...(await getNabidkaSlugy()).map((s) => ({
       url: `/dale-nabizime/${s}`,
       priority: 0.6,
       changeFrequency: "monthly" as const,

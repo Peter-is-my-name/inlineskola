@@ -23,7 +23,14 @@ type NavItem = {
   highlight?: boolean;
 };
 
-const NAV_ITEMS: NavItem[] = [
+export type OdkazMenu = { href: string; label: string };
+
+/*
+  Položky „Dále nabízíme" přicházejí z databáze (stránky podle šablony),
+  proto se seznam skládá až za běhu. Ostatní položky jsou pevné.
+*/
+function navItems(dalsiNabidka: OdkazMenu[]): NavItem[] {
+  return [
   {
     href: "/organizace",
     label: "O NÁS",
@@ -44,18 +51,19 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/dale-nabizime",
     label: "DÁLE NABÍZÍME",
-    submenu: [
-      { href: "/dale-nabizime/bruslirna", label: "Bruslírna" },
-      { href: "/dale-nabizime/darkove-poukazky", label: "Dárkové poukázky" },
-      { href: "/dale-nabizime/firemni-akce", label: "Firemní akce" },
-      { href: "/dale-nabizime/pro-skolky-a-skoly", label: "Pro školky a školy" },
-      { href: "/dale-nabizime/nocni-jizdy", label: "Noční jízdy" },
-      { href: "/dale-nabizime/narozeninove-oslavy", label: "Narozeninové oslavy" },
-    ],
+    submenu: dalsiNabidka,
   },
-];
+  ];
+}
 
-export default function NavbarClient({ sportRows }: { sportRows: SportNavRow[] }) {
+export default function NavbarClient({
+  sportRows,
+  dalsiNabidka,
+}: {
+  sportRows: SportNavRow[];
+  dalsiNabidka: OdkazMenu[];
+}) {
+  const items = navItems(dalsiNabidka);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [subVisible, setSubVisible] = useState(false);
@@ -93,7 +101,7 @@ export default function NavbarClient({ sportRows }: { sportRows: SportNavRow[] }
               className="hidden lg:flex items-center gap-1 xl:gap-2"
               aria-label="Hlavní navigace"
             >
-              {NAV_ITEMS.map((item) => (
+              {items.map((item) => (
                 <NavLink
                   key={item.href}
                   item={item}
@@ -167,7 +175,7 @@ export default function NavbarClient({ sportRows }: { sportRows: SportNavRow[] }
         )}
       </AnimatePresence>
 
-      <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} sportRows={sportRows} />
+      <MobileNav open={open} onClose={() => setOpen(false)} pathname={pathname} sportRows={sportRows} dalsiNabidka={dalsiNabidka} />
     </>
   );
 }
