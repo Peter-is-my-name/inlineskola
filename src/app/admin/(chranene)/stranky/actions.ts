@@ -159,7 +159,7 @@ export async function publikujStranku(formData: FormData) {
   const db = await createClient();
   const { data } = await db
     .from("pages")
-    .select("id, blocks, draft")
+    .select("id, blocks, draft, is_published")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -171,6 +171,7 @@ export async function publikujStranku(formData: FormData) {
     id: string;
     blocks: unknown;
     draft: { blocks?: unknown } | null;
+    is_published: boolean;
   };
   /*
     Pojistka: koncept bez jediného pole není co publikovat. Bez ní by
@@ -182,6 +183,26 @@ export async function publikujStranku(formData: FormData) {
     typeof koncept === "object" &&
     Object.keys(koncept as Record<string, unknown>).length > 0;
   if (!maObsah) {
+    /*
+      Skrytá stránka bez rozepsaných změn: publikováním se má vrátit na
+      web. Bez tohohle by tlačítko slibovalo něco, co neudělá — pruh
+      říká „stránka se objeví", ale stránka by zůstala schovaná.
+    */
+    if (!r.is_published) {
+      await db
+        .from("pages")
+        .update({ is_published: true, updated_by: user.id })
+        .eq("id", r.id);
+      await db.from("audit_log").insert({
+        user_id: user.id,
+        entity: "pages",
+        entity_id: r.id,
+        action: "zobrazeni",
+        changes: { slug },
+      });
+      obnovPoPublikovani(slug);
+      return;
+    }
     // Texty se nezměnily, ale karty ano — web je i tak potřeba obnovit.
     if (pocetKariet > 0) obnovPoPublikovani(slug);
     return;

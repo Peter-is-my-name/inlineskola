@@ -251,7 +251,7 @@ export default async function StrankaPage({
                   <input type="hidden" name="slug" value={stranka.slug} />
                   <ConfirmSubmit
                     nadpis={`Smazat stránku „${stranka.nazov}“?`}
-                    popis="Stránka zmizí z webu, z nabídky i z administrace. Dá se vrátit v Historii změn."
+                    popis="Stránka i s kartami zmizí z webu, z nabídky i z administrace. Zpátky ji dostaneme jen zásahem do databáze — pokud si nejste jistí, raději ji jen skryjte."
                     potvrdit="Smazat stránku"
                     variant="ghost"
                     size="sm"

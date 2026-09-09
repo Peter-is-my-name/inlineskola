@@ -142,7 +142,20 @@ export async function getVerzie(limit = 40): Promise<StarsiaVerzia[]> {
 
 /** Ľudské pomenovanie záznamu — každá tabuľka ho má v inom stĺpci. */
 function nazovZoSnapshotu(snapshot: Record<string, unknown>): string {
-  for (const kluc of ["name", "label", "title", "location", "author", "text"]) {
+  /*
+    `slug` je až na konci, ale u stránek bývá jediný, co snapshot má —
+    bez něj by v seznamu stálo „(bez názvu)" a klient by netušil, kterou
+    stránku vrací.
+  */
+  for (const kluc of [
+    "name",
+    "label",
+    "title",
+    "location",
+    "author",
+    "text",
+    "slug",
+  ]) {
     const v = snapshot[kluc];
     if (typeof v === "string" && v.trim()) {
       return v.length > 60 ? `${v.slice(0, 60).trimEnd()}…` : v;

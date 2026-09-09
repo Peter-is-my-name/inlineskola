@@ -174,7 +174,12 @@ function Riadok({
           type="button"
           onClick={() => setOtvorene((o) => !o)}
           aria-expanded={otvorene}
-          className="flex flex-1 items-center gap-3 py-3 pr-3.5 text-left"
+          /*
+            min-w-0 je nutné: bez něj se položka flexboxu nezmenší pod
+            šířku svého textu, dlouhý popis vyteče z panelu a vytlačí
+            šipku na rozbalení mimo řádek.
+          */
+          className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-3.5 text-left"
         >
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-2">
