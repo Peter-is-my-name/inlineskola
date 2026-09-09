@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -132,7 +132,7 @@ async function zapisNastavenie(
     changes: { kluc },
   });
 
-  revalidateTag(TAGS.settings, "max");
+  updateTag(TAGS.settings);
   revalidatePath("/admin/nastaveni");
   return { ok: true };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import {
   ulozPolozkuZoznamu,
   pridajPolozkuZoznamu,
@@ -64,7 +64,7 @@ export async function nastavNahladAlba(
 
   if (error) return { ok: false as const, error: error.message };
 
-  revalidateTag(TAGS.gallery, "max");
+  updateTag(TAGS.gallery);
   obnov();
   return { ok: true as const };
 }

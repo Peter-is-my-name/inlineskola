@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import {
   ulozKoncept,
@@ -163,7 +163,7 @@ export async function nastavPosterSportu(
 
   if (error) return { ok: false as const, error: error.message };
 
-  revalidateTag(TAGS.sports, "max");
+  updateTag(TAGS.sports);
   obnov();
   return { ok: true as const };
 }

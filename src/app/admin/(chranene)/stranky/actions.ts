@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { TAGS } from "@/lib/content/tags";
@@ -144,8 +144,8 @@ export async function publikujStranku(formData: FormData) {
     changes: { slug },
   });
 
-  revalidateTag(TAGS.pages, "max");
-  revalidateTag(TAGS.page(slug), "max");
+  updateTag(TAGS.pages);
+  updateTag(TAGS.page(slug));
   revalidatePath(`/admin/stranky/${slug}`);
   revalidatePath("/admin/stranky");
   revalidatePath("/admin");

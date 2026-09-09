@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -86,7 +86,7 @@ export async function obnovVerziu(formData: FormData) {
     changes: obnovene,
   });
 
-  revalidateTag(EDITOVATELNE[tabulka].tag, "max");
+  updateTag(EDITOVATELNE[tabulka].tag);
   revalidatePath("/admin/zmeny");
   revalidatePath(EDITOVATELNE[tabulka].cesta);
   revalidatePath("/admin");

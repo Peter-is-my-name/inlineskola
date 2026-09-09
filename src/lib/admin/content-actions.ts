@@ -1,5 +1,5 @@
 import "server-only";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser, type AdminUser } from "@/lib/auth/dal";
 import { TAGS } from "@/lib/content/tags";
@@ -15,6 +15,10 @@ import { TAGS } from "@/lib/content/tags";
   Uloženie teda NIKDY nezasiahne web — zapíše sa len do `draft`.
   Publikovanie prenesie draft do stĺpcov, uloží snapshot pre návrat späť
   a zneplatní cache tag, takže sa web obnoví bez redeploya.
+
+  Zneplatňuje sa cez updateTag, NIE revalidateTag(tag, "max") — to druhé
+  servíruje starú verziu ešte jednému návštevníkovi (stale-while-revalidate)
+  a klient potom nevidí svoju vlastnú zmenu. Podrobne v lib/content/tags.ts.
 
   BEZPEČNOSŤ: názvy tabuliek nikdy neprichádzajú od klienta ako voľný text —
   chodia cez tento zoznam. Inak by sa dalo zapisovať kamkoľvek.
@@ -171,7 +175,7 @@ export async function publikuj(tabulka: EditovatelnaTabulka, id: string) {
   if (error) return { ok: false as const, error: error.message };
 
   await zapisAudit(user, tabulka, id, "publikace", draft);
-  revalidateTag(EDITOVATELNE[tabulka].tag, "max");
+  updateTag(EDITOVATELNE[tabulka].tag);
 
   return { ok: true as const };
 }
@@ -213,7 +217,7 @@ export async function nastavViditelnost(
   if (error) return { ok: false as const, error: error.message };
 
   await zapisAudit(user, tabulka, id, viditelne ? "zobrazeni" : "skryti");
-  revalidateTag(EDITOVATELNE[tabulka].tag, "max");
+  updateTag(EDITOVATELNE[tabulka].tag);
   return { ok: true as const };
 }
 
@@ -270,7 +274,7 @@ export async function zmaz(tabulka: EditovatelnaTabulka, id: string) {
   if (error) return { ok: false as const, error: error.message };
 
   await zapisAudit(user, tabulka, id, "smazani");
-  revalidateTag(EDITOVATELNE[tabulka].tag, "max");
+  updateTag(EDITOVATELNE[tabulka].tag);
   return { ok: true as const };
 }
 
@@ -295,6 +299,6 @@ export async function zmenPoradie(
   if (chyba?.error) return { ok: false as const, error: chyba.error.message };
 
   await zapisAudit(user, tabulka, null, "zmena-poradi", { poradie });
-  revalidateTag(EDITOVATELNE[tabulka].tag, "max");
+  updateTag(EDITOVATELNE[tabulka].tag);
   return { ok: true as const };
 }

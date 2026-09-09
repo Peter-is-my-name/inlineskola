@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAGS } from "@/lib/content/tags";
 import { z } from "zod";
@@ -105,7 +105,7 @@ export async function nastavFotkuClena(id: string, mediaId: string | null) {
 
   if (error) return { ok: false as const, error: error.message };
 
-  revalidateTag(TAGS.team, "max");
+  updateTag(TAGS.team);
   revalidatePath("/admin/tym");
   revalidatePath(`/admin/tym/${id}`);
   return { ok: true as const };

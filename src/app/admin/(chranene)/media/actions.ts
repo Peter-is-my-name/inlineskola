@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -188,7 +188,7 @@ export async function ulozPopisMedia(
   revalidatePath("/admin/media");
   // Popis sa zobrazuje na webe, takže sa musia obnoviť aj stránky s obrázkom
   for (const tag of [TAGS.team, TAGS.gallery, TAGS.sports, TAGS.pages]) {
-    revalidateTag(tag, "max");
+    updateTag(tag);
   }
   return { ok: true };
 }
