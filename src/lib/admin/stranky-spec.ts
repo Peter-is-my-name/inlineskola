@@ -500,6 +500,34 @@ const ADRESA_SABLONY = /^dale-nabizime\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * Specifikace stránky vytvořené podle šablony. Nadpisy panelů s kartami
  * se berou z textů stránky, aby editor mluvil stejným jazykem jako web.
  */
+/*
+  Sekce (a tím i pole) stránky podle šablony. Nezávisí na obsahu stránky,
+  protože je potřeba i při ukládání — tam se teprve zjišťuje, která pole
+  se vůbec smějí zapsat.
+*/
+function sekcieSablony(): SekciaStranky[] {
+  return [
+    ...daleNabizime({
+      kartyLabel: "kartami",
+      krokyLabel: "kroky",
+      odrazkyLabel: "Odrážky",
+    }),
+    {
+      nadpis: "Odkazy na sítě",
+      popis:
+        "Rámeček s odkazem na Instagram a Facebook pod obsahem. Prázdné = nezobrazí se.",
+      sloty: [
+        {
+          name: "social_note",
+          label: "Text nad odkazy",
+          typ: "odstavec",
+          maxDlzka: 600,
+        },
+      ],
+    },
+  ];
+}
+
 export function specSablony(r: {
   slug: string;
   title: string;
@@ -512,25 +540,7 @@ export function specSablony(r: {
     nazov: t("heading") || r.title,
     cesta: `/${r.slug}`,
     popis: t("meta_description") || "Stránka podle šablony Nabídka.",
-    sekcie: [
-      ...daleNabizime({
-        kartyLabel: "kartami",
-        krokyLabel: "kroky",
-        odrazkyLabel: "Odrážky",
-      }),
-      {
-        nadpis: "Odkazy na sítě",
-        popis: "Rámeček s odkazem na Instagram a Facebook pod obsahem. Prázdné = nezobrazí se.",
-        sloty: [
-          {
-            name: "social_note",
-            label: "Text nad odkazy",
-            typ: "odstavec",
-            maxDlzka: 600,
-          },
-        ],
-      },
-    ],
+    sekcie: sekcieSablony(),
     karty: {
       karta: t("cards_heading") || "Karty",
       krok: t("steps_heading") || "Kroky",
@@ -553,6 +563,18 @@ export function jeEditovatelnaStranka(slug: unknown): slug is string {
 }
 
 /** Všetky názvy slotov stránky — server podľa nich kontroluje vstup. */
+/*
+  Pole, která se u stránky smějí uložit.
+
+  Musí znát i stránky podle šablony. Když je neznalo, ukládání konceptu
+  poslalo do databáze prázdný objekt a publikováním se pak texty stránky
+  smazaly — proto se tady na pevný seznam spoléhat nesmí.
+*/
 export function slotyStranky(slug: string): Slot[] {
-  return najdiStranku(slug)?.sekcie.flatMap((s) => s.sloty) ?? [];
+  const spec = najdiStranku(slug);
+  if (spec) return spec.sekcie.flatMap((s) => s.sloty);
+  if (ADRESA_SABLONY.test(slug)) {
+    return sekcieSablony().flatMap((s) => s.sloty);
+  }
+  return [];
 }

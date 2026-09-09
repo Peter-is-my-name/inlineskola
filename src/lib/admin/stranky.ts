@@ -43,7 +43,15 @@ function zluc(r: Riadok | undefined): {
   hodnoty: Record<string, string | string[]>;
 } {
   const publikovane = (r?.blocks ?? {}) as Record<string, unknown>;
-  const koncept = r?.draft?.blocks;
+  /*
+    Koncept bez jediného pole se chová jako žádný koncept — jinak by
+    editor ukázal prázdná pole místo textu, který je na webu.
+  */
+  const surovyKoncept = r?.draft?.blocks as Record<string, unknown> | undefined;
+  const koncept =
+    surovyKoncept && Object.keys(surovyKoncept).length > 0
+      ? surovyKoncept
+      : undefined;
   const zdroj = (koncept ?? publikovane) as Record<string, unknown>;
 
   const hodnoty: Record<string, string | string[]> = {};

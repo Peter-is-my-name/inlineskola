@@ -49,6 +49,16 @@ export default async function StrankaPage({
   // Karty načítáme jen tam, kde je stránka má.
   const karty = stranka.karty ? await getKartyStranky(slug) : null;
 
+  /*
+    Čekající změny jsou i na kartách, nejen v textech. Bez tohohle by
+    klient upravil kartu, žádný pruh s tlačítkem Publikovat by se
+    neobjevil a karta by se na web nikdy nedostala.
+  */
+  const kartyCekaji = [...(karty?.karty ?? []), ...(karty?.kroky ?? [])].some(
+    (k) => k.maKoncept || !k.isPublished,
+  );
+  const cekaZmena = stranka.maKoncept || kartyCekaji;
+
   return (
     <>
       <AdminTopBar
@@ -112,7 +122,7 @@ export default async function StrankaPage({
           </div>
         )}
 
-        {stranka.isPublished && stranka.maKoncept && (
+        {stranka.isPublished && cekaZmena && (
           <div className="mb-6 rounded-[14px] border-[1.5px] border-foreground bg-brand-yellow px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -120,10 +130,15 @@ export default async function StrankaPage({
                   Máte tu rozpracované změny
                 </p>
                 <p className="mt-0.5 text-[13px] text-foreground/70">
-                  Na webu je zatím původní text.
+                  {stranka.maKoncept && kartyCekaji
+                    ? "Čekají texty i karty. Na webu je zatím původní verze."
+                    : kartyCekaji
+                      ? "Čekají karty. Na webu je zatím původní verze."
+                      : "Na webu je zatím původní text."}
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                {stranka.maKoncept && (
                 <form action={zahodStranku}>
                   <input type="hidden" name="slug" value={stranka.slug} />
                   <ConfirmSubmit
@@ -136,6 +151,7 @@ export default async function StrankaPage({
                     Zahodit změny
                   </ConfirmSubmit>
                 </form>
+                )}
                 <form action={publikujStranku}>
                   <input type="hidden" name="slug" value={stranka.slug} />
                   <Button type="submit" variant="primary" size="sm">
@@ -167,6 +183,7 @@ export default async function StrankaPage({
                     zmazAkcia={zmazKartu}
                     poradieAkcia={zmenPoradieKariet}
                     skryte={{ stranka: slug, druh: "karta" }}
+                    jednotne="kartu"
                     prazdneHlasenie="Na téhle stránce zatím není žádná karta."
                   />
                 </div>
@@ -188,6 +205,7 @@ export default async function StrankaPage({
                     zmazAkcia={zmazKartu}
                     poradieAkcia={zmenPoradieKariet}
                     skryte={{ stranka: slug, druh: "krok" }}
+                    jednotne="krok"
                     prazdneHlasenie="Na téhle stránce zatím není žádný krok."
                   />
                 </div>

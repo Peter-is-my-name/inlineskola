@@ -20,6 +20,7 @@ import {
   zmaz,
   zmenPoradie,
   nastavViditelnost,
+  publikuj,
 } from "@/lib/admin/content-actions";
 import { redirect } from "next/navigation";
 import { SLUG_VZOR } from "@/lib/slug";
@@ -107,10 +108,53 @@ export async function ulozStranku(
   return { ok: true };
 }
 
+/** Obnoví web i administraci po zveřejnění stránky nebo jejích karet. */
+function obnovPoPublikovani(slug: string) {
+  updateTag(TAGS.pages);
+  updateTag(TAGS.page(slug));
+  revalidatePath(`/admin/stranky/${slug}`);
+  revalidatePath("/admin/stranky");
+  revalidatePath("/admin");
+}
+
+/*
+  Zveřejní i karty a kroky téhle stránky.
+
+  Z pohledu klienta je stránka i s kartami jedna věc — vyplní kartu,
+  klikne na Publikovat a čeká, že tam bude. Kdyby se publikovaly zvlášť,
+  karta by na webu nikdy neskončila, protože samostatné tlačítko na ni
+  nikde není.
+*/
+async function publikujKartyStranky(slug: string) {
+  const db = await createClient();
+  const { data } = await db
+    .from("page_cards")
+    .select("id")
+    .eq("page_slug", slug)
+    .is("deleted_at", null)
+    .or("draft.not.is.null,is_published.eq.false");
+
+  const karty = (data ?? []) as { id: string }[];
+  let zverejnene = 0;
+  for (const k of karty) {
+    const r = await publikuj("page_cards", k.id);
+    if (r.ok) zverejnene += 1;
+    /*
+      Tichý neúspěch by byl to nejhorší — klient by viděl „publikováno"
+      a na webu nic. Když se karta nezveřejní, zůstane v editoru žlutý
+      pruh a důvod je vidět v logu.
+    */
+    else console.error(`Kartu ${k.id} se nepodařilo zveřejnit: ${r.error}`);
+  }
+  return zverejnene;
+}
+
 export async function publikujStranku(formData: FormData) {
   const user = await requireUser();
   const slug = String(formData.get("slug") ?? "");
   if (!jeEditovatelnaStranka(slug)) return;
+
+  const pocetKariet = await publikujKartyStranky(slug);
 
   const db = await createClient();
   const { data } = await db
@@ -119,13 +163,29 @@ export async function publikujStranku(formData: FormData) {
     .eq("slug", slug)
     .maybeSingle();
 
-  if (!data) return;
+  if (!data) {
+    if (pocetKariet > 0) obnovPoPublikovani(slug);
+    return;
+  }
   const r = data as {
     id: string;
     blocks: unknown;
     draft: { blocks?: unknown } | null;
   };
-  if (!r.draft?.blocks) return;
+  /*
+    Pojistka: koncept bez jediného pole není co publikovat. Bez ní by
+    chyba v seznamu polí smazala publikovaný text stránky.
+  */
+  const koncept = r.draft?.blocks;
+  const maObsah =
+    koncept !== null &&
+    typeof koncept === "object" &&
+    Object.keys(koncept as Record<string, unknown>).length > 0;
+  if (!maObsah) {
+    // Texty se nezměnily, ale karty ano — web je i tak potřeba obnovit.
+    if (pocetKariet > 0) obnovPoPublikovani(slug);
+    return;
+  }
 
   // Odložiť pôvodné znenie, aby sa dalo vrátiť
   await db.from("content_versions").insert({
@@ -138,7 +198,7 @@ export async function publikujStranku(formData: FormData) {
   await db
     .from("pages")
     .update({
-      blocks: r.draft.blocks,
+      blocks: koncept,
       draft: null,
       is_published: true,
       updated_by: user.id,
@@ -153,11 +213,7 @@ export async function publikujStranku(formData: FormData) {
     changes: { slug },
   });
 
-  updateTag(TAGS.pages);
-  updateTag(TAGS.page(slug));
-  revalidatePath(`/admin/stranky/${slug}`);
-  revalidatePath("/admin/stranky");
-  revalidatePath("/admin");
+  obnovPoPublikovani(slug);
 }
 
 export async function zahodStranku(formData: FormData) {

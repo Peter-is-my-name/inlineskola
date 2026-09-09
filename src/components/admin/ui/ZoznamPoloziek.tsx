@@ -48,6 +48,11 @@ type Props = {
   zmazAkcia: (formData: FormData) => Promise<void>;
   /** Skryté polia, ktoré potrebujú akcie (napr. rodičovské id). */
   skryte?: Record<string, string>;
+  /*
+    Jak se položce říká v tlačítku „Přidat …". Karty a kroky sdílejí
+    jeden seznam, ale v panelu kroků má stát „Přidat krok", ne „kartu".
+  */
+  jednotne?: string;
   prazdneHlasenie?: string;
   /*
     Doplnok nad polia rozbalenej položky, podľa jej id — napríklad výber
@@ -69,6 +74,7 @@ export function ZoznamPoloziek({
   pridajAkcia,
   zmazAkcia,
   skryte = {},
+  jednotne,
   prazdneHlasenie,
   doplnky,
   poradieAkcia,
@@ -93,7 +99,8 @@ export function ZoznamPoloziek({
     >
       {polozky.length === 0 && (
         <p className="rounded-[12px] border-[1.5px] border-dashed border-foreground/20 px-4 py-6 text-center text-[13.5px] text-muted-foreground">
-          {prazdneHlasenie ?? `Zatím tu nic není. Přidejte ${spec.jednotne}.`}
+          {prazdneHlasenie ??
+            `Zatím tu nic není. Přidejte ${jednotne ?? spec.jednotne}.`}
         </p>
       )}
 
@@ -118,7 +125,7 @@ export function ZoznamPoloziek({
         <input type="hidden" name="zoznam" value={zoznam} />
         <Button type="submit" variant="secondary" size="sm">
           <Plus className="size-3.5" />
-          Přidat {spec.jednotne}
+          Přidat {jednotne ?? spec.jednotne}
         </Button>
       </form>
     </div>
